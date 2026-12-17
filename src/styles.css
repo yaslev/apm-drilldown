@@ -160,7 +160,6 @@ td.empty, p.empty { padding: 32px 12px; text-align: center; color: var(--text-se
 .health-strip-track { position: absolute; inset: 0; border-radius: 2px; background: var(--border-subtle); overflow: hidden; }
 .health-strip-track > i { position: absolute; top: 0; bottom: 0; }
 .timeline-track > .health-strip { position: absolute; left: 0; right: 0; top: calc(50% - 4px); }
-.timeline-track > .health-strip .health-strip-track { border-radius: 0; }
 /* Hover label: which stretch is under the pointer. Same look as the chart tooltips. */
 .health-tip { position: absolute; z-index: 6; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--r-lg); background: var(--surface-inverse); color: var(--text-on-color); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .chart-highlight rect { fill: var(--text-primary); fill-opacity: .06; stroke: var(--text-secondary); stroke-dasharray: 3 3; stroke-opacity: .7; }

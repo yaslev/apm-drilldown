@@ -96,9 +96,13 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
           {yTicks.map(t => <g key={t.label}><line className="gridline" x1={left} x2={left + w} y1={y(t.at)} y2={y(t.at)} /><text x={left - 8} y={y(t.at) + 4} textAnchor="end">{t.label}</text></g>)}
           {bar && Array.from({ length: n }, (_, i) => {
             let base = 0
-            return <g key={i} opacity={!hovered || hover === i ? 1 : 0.55}>{series.map(s => {
-              const v = s.values[i] ?? 0, y1 = y(base + v), bh = y(base) - y1; base += v
-              return <rect key={s.name} x={x(i) - barW / 2} y={y1} width={barW} height={Math.max(bh, 0)} fill={s.color} />
+            // As on live: the top of the whole stack has 2px rounded corners, the bottom and inner joins stay square.
+            const topIndex = series.map(s => (s.values[i] ?? 0) > 0).lastIndexOf(true)
+            return <g key={i} opacity={!hovered || hover === i ? 1 : 0.55}>{series.map((s, k) => {
+              const v = s.values[i] ?? 0, y1 = y(base + v), bh = Math.max(y(base) - y1, 0); base += v
+              const x0 = x(i) - barW / 2, r = Math.min(2, bh, barW / 2)
+              if (k !== topIndex || r <= 0) return <rect key={s.name} x={x0} y={y1} width={barW} height={bh} fill={s.color} />
+              return <path key={s.name} fill={s.color} d={`M${x0} ${y1 + bh}V${y1 + r}Q${x0} ${y1} ${x0 + r} ${y1}H${x0 + barW - r}Q${x0 + barW} ${y1} ${x0 + barW} ${y1 + r}V${y1 + bh}Z`} />
             })}</g>
           })}
           {type === 'area' && series.map((s, k) => {
