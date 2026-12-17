@@ -513,3 +513,4 @@ table.is-fit td .truncate { display: block; }
 /* Transactions: legends stay on one line (scroll sideways) so the cards are 274px tall like the other sections. */
 #transactions .legend:not(.is-vertical) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
 #transactions .legend:not(.is-vertical)::-webkit-scrollbar { display: none; }
+.grid:has(> .metric-tile) { gap: 8px; } /* rows of metric tiles sit 8px apart */

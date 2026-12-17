@@ -23,7 +23,7 @@ import { Transactions } from './sections/Transactions'
 type Def = { id: string; icon: LucideIcon; title: string; Body: ComponentType; info?: boolean; removable?: boolean; pinned?: boolean }
 const all: Def[] = [
   // Health is always first and can't be moved.
-  { id: 'health', icon: Thermometer, title: 'Health', Body: HealthSection, info: true, removable: false, pinned: true }, { id: 'overview', icon: LayoutGrid, title: 'Service Overview', Body: Overview, removable: false },
+  { id: 'health', icon: Thermometer, title: 'Health', Body: HealthSection, info: true, removable: false }, { id: 'overview', icon: LayoutGrid, title: 'Service Overview', Body: Overview, removable: false },
   { id: 'errors', icon: CircleAlert, title: 'Errors', Body: Errors, info: true }, { id: 'infrastructure', icon: Server, title: 'Infrastructure', Body: Infrastructure }, { id: 'transactions', icon: ArrowLeftRight, title: 'Transactions', Body: Transactions, info: true },
   { id: 'dependencies', icon: Network, title: 'Dependencies', Body: Dependencies }, { id: 'external', icon: Globe, title: 'External Calls', Body: ExternalCalls }, { id: 'databases', icon: Database, title: 'Databases', Body: Databases },
   { id: 'runtime', icon: Cpu, title: 'Runtime', Body: RuntimeSection }, 
