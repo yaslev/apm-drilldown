@@ -359,7 +359,7 @@ tr.is-clickable:focus-visible { outline: 2px solid var(--border-interactive); ou
 .service-drawer { position: fixed; z-index: 30; top: 0; right: 0; bottom: 0; width: 90%; display: flex; flex-direction: column; background: var(--surface-page); border-left: 1px solid var(--border-subtle); box-shadow: var(--shadow-drawer); animation: drawer-in .3s ease-out; transition: width .15s cubic-bezier(.4, 0, .2, 1); outline: 0; }
 .service-drawer.is-wide { width: 100%; }
 .service-drawer .page-header { z-index: 2; }
-.service-drawer .side-nav { top: 101px; }
+.service-drawer .side-nav { top: 81px; padding-top: 0; } /* page header 65px + page padding 16px: the first item lines up with the top of the first section */
 /* A drawer opened from the drilldown takes 85%, and the drilldown behind it goes full width. */
 .service-drawer:has(~ .drawer) { width: 100% !important; }
 .service-drawer ~ .drawer { width: 85%; }
@@ -470,3 +470,10 @@ table.is-fit td .truncate { display: block; }
 .dep-list-volume .volume-bar { width: 64px; }
 .dep-map-pane { position: relative; min-width: 0; }
 .dep-map-bar { position: absolute; z-index: 1; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-md); color: var(--text-secondary); }
+
+/* Password screen for the shared preview link */
+.gate { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
+.gate-card { display: flex; flex-direction: column; gap: 12px; width: 320px; max-width: 100%; padding: 24px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-lg); }
+.gate-input { height: 32px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-card); color: var(--text-primary); font: inherit; }
+.gate-input:focus { outline: none; border-color: var(--border-interactive); }
+.gate-error { color: var(--tag-red-text); }

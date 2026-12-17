@@ -4,4 +4,5 @@ import '@fontsource-variable/nunito-sans'
 import './tokens.css'
 import './styles.css'
 import { App } from './App'
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+import { PasswordGate } from './PasswordGate'
+createRoot(document.getElementById('root')!).render(<StrictMode><PasswordGate><App /></PasswordGate></StrictMode>)
