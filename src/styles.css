@@ -480,6 +480,6 @@ table.is-fit td .truncate { display: block; }
 
 /* Services toolbar: health filter as coloured status tags in one bordered group (Coralogix catalog), synced with the Health checkboxes */
 .health-filter { display: inline-flex; gap: 2px; margin-left: 8px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
-.health-filter button.tag { height: 24px; border: 0; cursor: pointer; }
+.health-filter button.tag { height: 20px; padding: 0 6px; border: 0; border-radius: var(--r-sm); cursor: pointer; } /* 4px inside the 6px group, so the corners follow */
 .health-filter button.tag[aria-pressed=false] { background: transparent; color: var(--text-disabled, var(--text-secondary)); text-decoration: line-through; }
 .table-search { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); }
