@@ -5,7 +5,7 @@ import { HealthStrip, type HealthSpan } from './HealthStrip'
 import { useSyncedHover } from './chartSync'
 import { IconButton } from './controls'
 
-export type TimelineEvent = { at: number; level: 'Critical' | 'Warning' }
+export type TimelineEvent = { at: number; level: 'Critical' | 'Warning'; /** The metric's value at this point; the row's value otherwise. */ value?: string }
 export type TimelineRow = { name: string; threshold: string; events: TimelineEvent[]; value?: string; chips?: string[]; rule?: string; onPick?: (e: TimelineEvent) => void }
 export type PolicyCheck = { name: string; value: string; color: string }
 type Props = { times: string[]; policy: HealthSpan[]; checks: PolicyCheck[]; rows: TimelineRow[]; deployAt: number; date: string; timeAt: (at: number) => string }
@@ -36,7 +36,7 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
   const eventTip = (r: TimelineRow, e: TimelineEvent) => (
     <>
       <time>{date} {timeAt(e.at)}</time>
-      <span className="timeline-tip-row"><i className="dot" style={{ background: color[e.level] }} /><strong>{r.name}</strong>{r.chips ? r.chips.map(c => <b key={c}>{c}</b>) : <span>{r.value}</span>}</span>
+      <span className="timeline-tip-row"><i className="dot" style={{ background: color[e.level] }} /><strong>{r.name}</strong>{r.chips ? r.chips.map(c => <b key={c}>{c}</b>) : <span>{e.value ?? r.value}</span>}</span>
       <span className={`timeline-tip-rule is-${e.level.toLowerCase()}`}><CircleAlert size={14} aria-hidden />{e.level}: <em>Threshold{r.rule ? `: ${r.rule}` : ` ${r.threshold}`}</em></span>
     </>
   )

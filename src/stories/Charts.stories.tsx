@@ -10,7 +10,7 @@ type Story = StoryObj
 
 const base = [1.6, 2, 2.3, 2.3, 2.6, 3.2, 3.4, 3.2, 3.4, 3.3, 3.3, 3.8, 4.5, 4.4, 3.6, 3.6, 2.8]
 const series: Series[] = [{ name: 'P95', color: 'var(--c-cyan-700)', values: base.map(v => v + .3) }, { name: 'Avg', color: 'var(--c-cyan-400)', values: base.map(v => v * .65) }]
-const bars: Series[] = [{ name: 'Error', color: 'var(--c-blue-400)', values: [2.6, .1, .1, 3.9, 4, .1, .1, .1] }, { name: 'Success', color: 'var(--c-pink-400)', values: [1.3, 1.7, 4.4, .4, .5, 3.1, 4.4, 2.4] }]
+const bars: Series[] = [{ name: 'Error', color: 'var(--c-pink-400)', values: [2.6, .1, .1, 3.9, 4, .1, .1, .1] }, { name: 'Success', color: 'var(--c-blue-400)', values: [1.3, 1.7, 4.4, .4, .5, 3.1, 4.4, 2.4] }]
 const y = ticks({ '0ms': 0, '5ms': 5 })
 
 export const Line: Story = { render: function Render() { const l = useLegend(series); return <Card header={<Title>Latency</Title>}><TimeChart label="Latency" series={l.visible} xTicks={TIME} yTicks={y} yMax={6} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} /><Legend items={series} {...l} onAll={undefined} /></Card> } }

@@ -9,6 +9,7 @@ import { LatencyPolicy } from '../drawers/LatencyPolicy'
 import { podsCpuTab } from '../drawers/Pods'
 import { DEPLOY, INCIDENTS, RANGE_DATE, RANGE_MINUTES, clockAt, incidentFocus } from '../data/shared'
 import { errorRate } from '../data/service'
+import { rateIn } from '../data/errors'
 
 const red = 'var(--status-critical)', amber = 'var(--status-warning)', green = 'var(--status-ok)'
 // Same range and incidents as every chart: one column per minute, 07:00–07:14.
@@ -18,22 +19,24 @@ const policy: HealthSpan[] = INCIDENTS.flatMap((inc, i) => {
   return [{ from: prev / RANGE_MINUTES, to: inc.from / RANGE_MINUTES, level: 'Healthy' as const }, { from: inc.from / RANGE_MINUTES, to: inc.to / RANGE_MINUTES, level: inc.level }]
 }).concat({ from: INCIDENTS.at(-1)!.to / RANGE_MINUTES, to: 1, level: 'Healthy' })
 /** Events at a minute (07:05:30 = 5.5) inside the warning and critical windows. */
-const ev = (...e: [number, TimelineEvent['level']][]) => e.map(([minute, level]) => ({ at: minute / RANGE_MINUTES, level }))
+const ev = (...e: [number, TimelineEvent['level'], string?][]) => e.map(([minute, level, value]) => ({ at: minute / RANGE_MINUTES, level, value }))
+/** An Error rate point's value is the error rate of the window it opens, so the drawer shows the same number. */
+const rateAt = (minute: number) => `${rateIn(incidentFocus(minute / RANGE_MINUTES))}%`
 const checks: PolicyCheck[] = [
   ['Avg. latency', '900ms', red], ['CPU', '90%', red], ['Apdex', '0.3', red], ['Errors', '70%', amber], ['Memory', '71%', amber], ['Log errors', '2%', green], ['JVM', '68%', green], ['Incidents', '0', green],
   ['OOM kills', '3', green], ['Instance availability', '83%', green], ['Pod restarts', '2', green], ['Failed TCP connections', '4', green], ['Network connectivity', '2 upstreams unavailable', green], ['Network RTT', '212ms', green], ['DNS latency (P95)', '148ms', green], ['DNS server errors', '5', green],
 ].map(([name, value, color]) => ({ name, value, color }))
 const main: TimelineRow[] = [
-  { name: 'Error rate', threshold: '> 5%', events: ev([4.7, 'Warning'], [5.2, 'Critical'], [6.4, 'Critical']), value: `${errorRate} %` },
-  { name: 'CPU', threshold: '> 90%', events: ev([5.8, 'Critical']), value: '92%' },
+  { name: 'Error rate', threshold: '> 5%', events: ev([4.7, 'Warning', rateAt(4.7)], [5.2, 'Critical', rateAt(5.2)], [6.4, 'Critical', rateAt(6.4)]), value: `${errorRate} %` },
+  { name: 'CPU', threshold: '> 90%', events: ev([5.8, 'Critical', '92%']), value: '92%' },
   { name: 'Memory', threshold: '> 90%', events: [] },
-  { name: 'Incidents', threshold: 'No active P1/P2', events: ev([4.5, 'Warning'], [5.3, 'Critical']), value: '5' },
+  { name: 'Incidents', threshold: 'No active P1/P2', events: ev([4.5, 'Warning', '1 open P2'], [5.3, 'Critical', '2 open P1']), value: '5' },
   { name: 'SLO', threshold: '≥ breached', events: ev([5.4, 'Critical'], [6.6, 'Critical']), chips: ['5 breached', '2 critical', '5 warning', '2 ok'], rule: '1 or more SLOs in violation' },
 ]
 // The Make file cuts these descriptions off, so they stay cut off here.
 const more: TimelineRow[] = [
   // P95 Latency shows only after See more.
-  { name: 'P95 Latency', threshold: '> 450µs', events: ev([4.4, 'Warning'], [5.6, 'Critical']), value: '450µs' },
+  { name: 'P95 Latency', threshold: '> 450µs', events: ev([4.4, 'Warning', '470µs'], [5.6, 'Critical', '620µs']), value: '450µs' },
   ...[
   ['Apdex', '≥ 0.7'], ['Logs', '> 5%'], ['JVM', '> 20%'], ['OOM (Out of Memory)', 'the number of P…'], ['Instance availability', 'the percentag…'], ['Pods restarts', 'the number of …'], ['Network TCP connections', 'the number of …'],
   ['Network connectivity', 'the number of …'], ['Network round-trip time (RTT)', 'the RTT is an…'], ['DNS Latency', 'the 95th perce…'], ['DNS server errors', 'the number of …'],

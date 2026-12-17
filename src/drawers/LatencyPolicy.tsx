@@ -79,13 +79,13 @@ const segColumns: Column<Seg>[] = [
   { key: 'avgt', header: 'Avg. time', align: 'right', width: 80, render: r => r.count },
   { key: 'spent', header: 'Total time spent', align: 'right', width: 110, render: r => `${r.ms}ms` },
 ]
-// One bar per minute, 07:00–07:14. Errors rise with the 07:04 deploy and fall back after 07:07. Colours as the Throughput chart (live: Successes pink, Errors blue).
+// One bar per minute, 07:00–07:14. Errors rise with the 07:04 deploy and fall back after 07:07. Colours as the Throughput chart: errors pink-red, success blue.
 const segErrors = [0.1, 0.1, 0.2, 0.1, 0.6, 1.4, 1.2, 0.3, 0.1, 0.1, 0.2, 0.1, 0.1, 0.2, 0.1]
 const segSuccess = [2.6, 2.4, 2.8, 2.7, 2.3, 1.6, 1.9, 2.6, 2.9, 2.7, 2.5, 2.8, 2.6, 2.4, 2.7]
 const sum = (v: number[]) => Math.round(v.reduce((a, b) => a + b, 0) * 1000)
 const latency: Series[] = [
-  { name: 'Errors', label: `${sum(segErrors).toLocaleString('en-US')} Errors`, color: 'var(--c-blue-400)', values: segErrors },
-  { name: 'Success', label: `${sum(segSuccess).toLocaleString('en-US')} Success`, color: 'var(--c-pink-400)', values: segSuccess },
+  { name: 'Errors', label: `${sum(segErrors).toLocaleString('en-US')} Errors`, color: 'var(--c-pink-400)', values: segErrors },
+  { name: 'Success', label: `${sum(segSuccess).toLocaleString('en-US')} Success`, color: 'var(--c-blue-400)', values: segSuccess },
 ]
 // Error rate per segment, one point per minute: low before the deploy, peaking 07:05–07:06, back down by 07:08.
 const segShape = [52, 53, 52, 54, 63, 84, 79, 61, 55, 53, 52, 54, 53, 52, 53]

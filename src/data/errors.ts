@@ -1,10 +1,10 @@
 /* Made-up error data, shaped like the Coralogix API Errors view (two error groups, their operations,
    spans with application, duration and message). Counts are scaled to this page's incident and span
    times sit in its 07:00–07:15 range. No customer data. */
-import { errorBars, totalErrors } from './service'
+import { errorBars, successBars, totalErrors } from './service'
 
 export type Operation = { name: string; method?: 'Get'; weight: number; color: string }
-export type SpanRow = { time: string; operation: string; method?: 'Get'; application: string; duration: string; message: string }
+export type SpanRow = { time: string; operation: string; method?: 'Get'; application: string; duration: string; message: string; traceId: string }
 export type ErrorGroup = {
   name: string; title: string; share: number; p95: string; first: string; last: string
   operations: Operation[]; spans: SpanRow[]
@@ -12,7 +12,9 @@ export type ErrorGroup = {
 
 const MAINT = 'ERR max number of clients reached'
 const CANCELED = 'operation error SQS: ReceiveMessage, context deadline exceeded'
-const span = (time: string, operation: string, duration: string, message = '', application = 'sink-api', method?: 'Get'): SpanRow => ({ time: `12/17/2026 ${time}`, operation, method, application, duration, message })
+// A made-up but stable trace ID per occurrence, so the same occurrence shows the same ID in the logs.
+const traceOf = (time: string, operation: string) => { let h = 2166136261; for (const c of time + operation) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(16).padStart(8, '0') + ((h >>> 0) ^ 0x5bd1e995).toString(16).padStart(8, '0') }
+const span = (time: string, operation: string, duration: string, message = '', application = 'orders-api', method?: 'Get'): SpanRow => ({ time: `12/17/2026 ${time}`, operation, method, application, duration, message, traceId: traceOf(time, operation) })
 
 export const errorGroups: ErrorGroup[] = [
   {
@@ -49,6 +51,7 @@ export const errorGroups: ErrorGroup[] = [
       span('07:05:44.968', 'GET /api/v2/orders', '615.18ms', '', 'storefront-gateway', 'Get'),
       span('07:05:15.526', 'GET /api/v2/carts/{cart_id}/items/{item_id}/pricing', '222.79ms', '', 'storefront-gateway', 'Get'),
       span('07:05:14.845', 'GET /api/v2/orders', '638.37ms', '', 'storefront-gateway', 'Get'),
+      span('07:04:48.112', 'GET /api/v2/orders', '1.02s', '', 'storefront-gateway', 'Get'),
     ],
   },
 ]
@@ -62,3 +65,18 @@ export const perOperation = (g: ErrorGroup) => {
   return g.operations.map(o => ({ ...o, values: perMinute(g).map(v => Math.round(v * o.weight / all)) }))
 }
 export const findGroup = (name: string) => errorGroups.find(g => g.name === name) ?? errorGroups[0]
+
+/* Time windows. A window is a 0–1 stretch of the 07:00–07:15 range (from incidentFocus). Every level of the
+   drilldown counts it the same way, so numbers match from the timeline down to the logs. */
+export type Window = { from: number; to: number }
+const N = errorBars.length
+/** The per-minute bars that overlap the window (all of them without one). */
+export const minutesIn = (w?: Window) => w ? errorBars.map((_, i) => i).filter(i => i + 1 > w.from * N + 1e-9 && i < w.to * N - 1e-9) : errorBars.map((_, i) => i)
+const sumAt = (v: number[], w?: Window) => minutesIn(w).reduce((a, i) => a + v[i], 0)
+export const countIn = (g: ErrorGroup, w?: Window) => w ? sumAt(perMinute(g), w) : countOf(g)
+export const errorsIn = (w?: Window) => errorGroups.reduce((a, g) => a + countIn(g, w), 0)
+export const requestsIn = (w?: Window) => Math.round(sumAt(successBars, w) * 1000) + errorsIn(w)
+export const rateIn = (w?: Window) => +(errorsIn(w) / requestsIn(w) * 100).toFixed(1)
+/** Minutes since 07:00 of a span time like "12/17/2026 07:05:25.208". */
+const minuteOf = (time: string) => { const [, h, m, sec] = time.match(/(\d\d):(\d\d):(\d\d(?:\.\d+)?)/)!; return (+h - 7) * 60 + +m + +sec / 60 }
+export const spansIn = (g: ErrorGroup, w?: Window) => w ? g.spans.filter(s => { const m = minuteOf(s.time) / N; return m >= w.from && m < w.to }) : g.spans

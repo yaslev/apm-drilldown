@@ -210,7 +210,7 @@ button.timeline-dot { transition: box-shadow .15s; }
 .timeline-tip-row b { padding: 2px 6px; border-radius: var(--r-sm); background: var(--chip); font-weight: 600; }
 .timeline-tip-rule { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-sm); font-weight: 600; }
 .timeline-tip-rule.is-critical { background: var(--tag-red-bg); color: var(--c-red-300); }
-.timeline-tip-rule.is-warning { background: var(--tag-orange-bg); color: var(--tag-orange-text); }
+.timeline-tip-rule.is-warning { background: var(--tag-yellow-bg); color: var(--c-yellow-400); }
 .timeline-deploy { position: absolute; top: 0; right: 0; pointer-events: none; }
 .timeline-row.is-deploys { height: 32px; }
 .timeline-deploy-mark { position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); border-radius: 1px; background: var(--marker); cursor: default; transition: box-shadow .15s; }
@@ -505,3 +505,10 @@ table.is-fit td .truncate { display: block; }
 .overview-chip-name svg { color: var(--icon); }
 .overview-chip-name:hover { color: var(--text-link, var(--text-primary)); }
 #services-overview > .section-body { border-top: 0; padding-top: 0; } /* No gap between the Overview header and its charts. */
+/* Logs level: the root-cause line and the callout above the table. */
+.log-root { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 600; }
+.log-callout { display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px; border: 1px solid var(--border-subtle); border-left: 2px solid var(--status-critical); border-radius: var(--r-md); background: var(--surface-card); color: var(--status-critical); }
+.log-callout > span { color: var(--text-primary); }
+.log-callout strong { margin-right: 8px; }
+.log-callout-meta { display: block; margin-top: 4px; color: var(--text-secondary); }
+.checkbox-row { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); cursor: pointer; }

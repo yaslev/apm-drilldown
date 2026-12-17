@@ -13,8 +13,8 @@ import { errorBars, errorRate, successBars } from '../data/service'
 
 const k = (v: number) => `${(v).toFixed(1)}K`
 const throughput: Series[] = [
-  { name: 'Error', label: `${k(errorBars.reduce((a, b) => a + b, 0))} Error`, color: 'var(--c-blue-400)', values: errorBars },
-  { name: 'Success', label: `${Math.round(successBars.reduce((a, b) => a + b, 0))}K Success`, color: 'var(--c-pink-400)', values: successBars },
+  { name: 'Error', label: `${k(errorBars.reduce((a, b) => a + b, 0))} Error`, color: 'var(--c-pink-400)', values: errorBars },
+  { name: 'Success', label: `${Math.round(successBars.reduce((a, b) => a + b, 0))}K Success`, color: 'var(--c-blue-400)', values: successBars },
 ]
 const base = curve({ base: 1.7, peak: 4.6, seed: 2, noise: 0.07 })
 const latency: Series[] = [
