@@ -126,11 +126,11 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
             <Legend items={(['Critical', 'Warning', 'Healthy', 'Unavailable'] as Health[]).map(h => ({ name: h, color: healthColor[h], label: `${h} ${rows.filter(s => s.health === h).length}` }))} />
           </Card>
           <Card header={<Title info>Errors</Title>}>
-            <TimeChart label="Errors across services" type="bar" series={errorBars} xTicks={TIME} yTicks={ticks({ '0': 0, '2.5K': 2.5, '5K': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${v}K`} height={150} sync="services" />
+            <TimeChart label="Errors across services" type="bar" series={errorBars} xTicks={TIME} yTicks={ticks({ '0': 0, '2.5K': 2.5, '5K': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${v}K`} sync="services" />
             <Legend items={errorBars} />
           </Card>
           <Card header={<Title info>Latency</Title>}>
-            <TimeChart label="Latency across services" series={l.visible} xTicks={TIME} yTicks={ticks({ '0': 0, '250ms': 250, '500ms': 500 })} yMax={500} deployAt={DEPLOY} format={v => `${v}ms`} height={150} sync="services" />
+            <TimeChart label="Latency across services" series={l.visible} xTicks={TIME} yTicks={ticks({ '0': 0, '250ms': 250, '500ms': 500 })} yMax={500} deployAt={DEPLOY} format={v => `${v}ms`} sync="services" />
             <Legend items={latency} {...l} onAll={undefined} />
           </Card>
         </Grid></div>

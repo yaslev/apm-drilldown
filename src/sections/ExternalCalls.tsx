@@ -46,22 +46,22 @@ export function ExternalCalls() {
         <Grid min={340} pairs>
           <Card header={<Title info>Time consuming</Title>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><SegmentedControl label="Values shown as" value={unit} onChange={setUnit} segments={[{ value: '%', icon: Percent }, { value: '#', icon: Hash }]} iconOnly /><IconButton icon={Maximize} label="Expand" tone="accent" size={14} /><IconButton icon={MoreVertical} label="Time consuming actions" tone="accent" size={14} /></>}>
             <div className="chart-with-side is-narrow">
-              <TimeChart label="Time consuming by series" type="area" stacked series={c.visible} xTicks={TIME} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} height={220} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} />
+              <TimeChart label="Time consuming by series" type="area" stacked series={c.visible} xTicks={TIME} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} />
               <Legend vertical title="Name" items={consuming} {...c} />
             </div>
           </Card>
           <Card header={<><Title>Latency</Title><Select label="Percentile" value={p} options={['P99', 'P95', 'P75', 'Avg']} onChange={setP} /></>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><IconButton icon={Maximize} label="Expand" tone="accent" size={14} /><IconButton icon={MoreVertical} label="Latency actions" tone="accent" size={14} /></>}>
             <div className="chart-with-side is-narrow">
-              <TimeChart label="External call latency" series={l.visible.map(s => ({ ...s, values: shift(s.values, 0, percentiles[p]) }))} xTicks={TIME} yTicks={ticks({ '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5 })} yMax={7.5} deployAt={DEPLOY} health={HEALTH_STRIP} height={220} format={v => `${v.toFixed(1)}ms`} />
+              <TimeChart label="External call latency" series={l.visible.map(s => ({ ...s, values: shift(s.values, 0, percentiles[p]) }))} xTicks={TIME} yTicks={ticks({ '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5 })} yMax={7.5} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} />
               <Legend vertical title="Name" items={latency} {...l} />
             </div>
           </Card>
           <Card header={<Title>External calls</Title>}>
-            <TimeChart label="External calls over time" type="bar" series={x.visible} xTicks={TIME} yTicks={y5} yMax={5} health={HEALTH_STRIP} height={200} />
+            <TimeChart label="External calls over time" type="bar" series={x.visible} xTicks={TIME} yTicks={y5} yMax={5} health={HEALTH_STRIP} />
             <Legend items={[...calls].reverse()} {...x} onAll={undefined} />
           </Card>
           <Card header={<Select label="Metric" value="Errors rate" options={['Errors rate']} />}>
-            <TimeChart label="External call errors rate" type="area" series={errors} xTicks={TIME} yTicks={y5} yMin={1} yMax={5} deployAt={DEPLOY} height={200} />
+            <TimeChart label="External call errors rate" type="area" series={errors} xTicks={TIME} yTicks={y5} yMin={1} yMax={5} deployAt={DEPLOY} />
             <Legend items={errors} />
           </Card>
         </Grid>

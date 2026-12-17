@@ -57,7 +57,10 @@ type TimeChartProps = {
   /** Only these bars can be clicked; the others are drawn as usual. */
   canPick?: (index: number) => boolean
 }
-export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = 170, deployAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
+/** One plot height for every time chart on every page, so cards side by side line up. */
+export const CHART_HEIGHT = 190
+
+export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = CHART_HEIGHT, deployAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
   const [ref, width] = useWidth()
   const [position, setPosition] = useSyncedHover(categories ? undefined : sync)
   const [hovered, setHovered] = useState(false)

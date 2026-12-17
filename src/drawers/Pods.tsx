@@ -59,7 +59,7 @@ function PodsCpu() {
           </form>
           <Card header={<Title info>CPU utilization</Title>}>
             <div className="chart-with-side is-narrow">
-              <TimeChart label="CPU utilization by pod" series={legend.visible} xTicks={days} yTicks={ticks({ '25 mcores': 25, '50 mcores': 50 })} yMin={20} yMax={50} format={v => `${v.toFixed(1)} mcores`} height={220} sync="pods-cpu" />
+              <TimeChart label="CPU utilization by pod" series={legend.visible} xTicks={days} yTicks={ticks({ '25 mcores': 25, '50 mcores': 50 })} yMin={20} yMax={50} format={v => `${v.toFixed(1)} mcores`} sync="pods-cpu" />
               <Legend vertical title="Pod name · CPU" items={cpu} {...legend} />
             </div>
           </Card>
@@ -119,10 +119,10 @@ function PodDetails({ pod }: { pod: Pod }) {
             <Panel>
               <Title icon={BarChart3} info>Key metrics</Title>
               <Grid min={300} pairs>
-                <Card header={<Title info>Memory</Title>}><TimeChart label="Pod memory" series={m.visible} xTicks={t} yTicks={ticks({ '64 MiB': 64, '143.05 MiB': 143 })} yMin={40} yMax={150} format={v => `${v} MiB`} height={170} sync="pod" /><Legend items={memory} {...m} /></Card>
-                <Card header={<Title info>CPU</Title>}><TimeChart label="Pod CPU" series={c.visible} xTicks={t} yTicks={ticks({ '100 mCores': 100, '200 mCores': 200 })} yMin={80} yMax={210} format={v => `${v} mCores`} height={170} sync="pod" /><Legend items={cpuPod} {...c} /></Card>
-                <Card header={<Title>Containers</Title>}><TimeChart label="Pod containers" series={containers} xTicks={t} yTicks={ticks({ '0': 0, '1': 1 })} yMax={1.2} height={150} sync="pod" /></Card>
-                <Card header={<Title>Network</Title>}><TimeChart label="Pod network" series={network} xTicks={t} yTicks={ticks({ '0': 0, '73.24 KiB': 73 })} yMax={80} format={v => `${v} KiB`} height={150} sync="pod" /><Legend items={network} /></Card>
+                <Card header={<Title info>Memory</Title>}><TimeChart label="Pod memory" series={m.visible} xTicks={t} yTicks={ticks({ '64 MiB': 64, '143.05 MiB': 143 })} yMin={40} yMax={150} format={v => `${v} MiB`} sync="pod" /><Legend items={memory} {...m} /></Card>
+                <Card header={<Title info>CPU</Title>}><TimeChart label="Pod CPU" series={c.visible} xTicks={t} yTicks={ticks({ '100 mCores': 100, '200 mCores': 200 })} yMin={80} yMax={210} format={v => `${v} mCores`} sync="pod" /><Legend items={cpuPod} {...c} /></Card>
+                <Card header={<Title>Containers</Title>}><TimeChart label="Pod containers" series={containers} xTicks={t} yTicks={ticks({ '0': 0, '1': 1 })} yMax={1.2} sync="pod" /></Card>
+                <Card header={<Title>Network</Title>}><TimeChart label="Pod network" series={network} xTicks={t} yTicks={ticks({ '0': 0, '73.24 KiB': 73 })} yMax={80} format={v => `${v} KiB`} sync="pod" /><Legend items={network} /></Card>
               </Grid>
             </Panel>
           </>}

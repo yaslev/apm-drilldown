@@ -50,7 +50,7 @@ function Policy({ onPick }: { onPick: (t: Tx) => void }) {
       <DrawerHeader title={POLICY} />
       <div className="drawer-body">
         <Card header={<Title>Transactions</Title>} actions={<Select label="Transactions shown" value={top} options={['Top 5', 'Top 3']} onChange={setTop} />}>
-          <TimeChart label="Latency by transaction" series={[threshold, ...shown]} xTicks={TIME} yTicks={ticks({ '0': 0, '225µs': 225, '450µs': 450 })} yMax={480} deployAt={DEPLOY} format={v => `${v} µs`} height={240} />
+          <TimeChart label="Latency by transaction" series={[threshold, ...shown]} xTicks={TIME} yTicks={ticks({ '0': 0, '225µs': 225, '450µs': 450 })} yMax={480} deployAt={DEPLOY} format={v => `${v} µs`} />
           <Legend items={lines.slice(0, top === 'Top 5' ? 5 : 3).map(s => ({ ...s, label: s.name.length > 52 ? `${s.name.slice(0, 52)}…` : s.name }))} {...legend} />
         </Card>
         <Card flush>
@@ -99,13 +99,13 @@ function Segment({ tx }: { tx: Tx }) {
         <Grid min={420} pairs>
         <Card header={<Title info>Transaction latency</Title>}>
           <div className="chart-with-side is-narrow">
-            <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} format={v => `${v}k`} height={180} />
+            <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} format={v => `${v}k`} />
             <Legend vertical items={[...latency].reverse()} />
           </div>
         </Card>
         <Card header={<Title info>Error rate</Title>} actions={<><Select label="Segments shown" value="All" options={['All']} /><span>of 10</span></>}>
           <div className="chart-with-side is-narrow">
-            <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={45} yMax={100} format={v => `${v.toFixed(1)}%`} height={180} />
+            <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={45} yMax={100} format={v => `${v.toFixed(1)}%`} />
             <Legend vertical title="Segments" items={segLines} {...l} onAll={undefined} />
           </div>
         </Card>

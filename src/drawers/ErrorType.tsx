@@ -46,7 +46,7 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
         <Panel>
           <Card header={<><Title>Error by Operations</Title><Select label="Errors shown as" value="Count" options={['Count']} /><Select label="Operations included" value="All" options={['All']} /><span>of {group.operations.length}</span></>}>
             <div className="chart-with-side">
-              <TimeChart label="Errors per minute by operation" type="bar" series={legend.visible} xTicks={TIME} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => fmt(v)} height={210} highlight={focus} />
+              <TimeChart label="Errors per minute by operation" type="bar" series={legend.visible} xTicks={TIME} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => fmt(v)} highlight={focus} />
               <Legend title="Operations" vertical items={ops.map(o => ({ ...o, label: `${o.name} · max ${fmt(Math.max(...o.values))}` }))} {...legend} />
             </div>
           </Card>

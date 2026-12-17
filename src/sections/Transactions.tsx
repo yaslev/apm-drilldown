@@ -43,15 +43,15 @@ export function Transactions() {
       <FilterBar />
       <Grid min={340} pairs>
         <Card header={<Title>Throughput</Title>}>
-          <TimeChart label="Throughput by transaction" series={t.visible} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4, '5k': 5, '6k': 6 })} yMin={1} yMax={6} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(2)}K req/min`} height={190} />
+          <TimeChart label="Throughput by transaction" series={t.visible} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4, '5k': 5, '6k': 6 })} yMin={1} yMax={6} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(2)}K req/min`} />
           <Legend items={throughput} {...t} />
         </Card>
         <Card header={<><Title>Latency</Title><Select label="Latency rows" value={lt} options={TOP} onChange={setLt} /><Select label="Percentile" value={p} options={['P99', 'P95', 'P75', 'Avg']} onChange={setP} /></>}>
-          <TimeChart label="Latency by transaction" series={lat} xTicks={TIME} yTicks={ticks({ '0ms': 0, '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5, '10ms': 10 })} yMax={10} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} height={190} />
+          <TimeChart label="Latency by transaction" series={lat} xTicks={TIME} yTicks={ticks({ '0ms': 0, '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5, '10ms': 10 })} yMax={10} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} />
           <Legend items={top(lt, latencyBase)} {...l} onAll={undefined} />
         </Card>
         <Card header={<Select label="Metric" value="Error rate" options={['Error rate']} />} actions={<Select label="Error rate rows" value={et} options={TOP} onChange={setEt} />}>
-          <TimeChart label="Error rate by transaction" series={top(et, e.visible)} xTicks={TIME} yTicks={ticks({ '0/s': 0, '0.1/s': .1, '0.2/s': .2, '0.3/s': .3 })} yMax={.3} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(2)}/s`} height={190} />
+          <TimeChart label="Error rate by transaction" series={top(et, e.visible)} xTicks={TIME} yTicks={ticks({ '0/s': 0, '0.1/s': .1, '0.2/s': .2, '0.3/s': .3 })} yMax={.3} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(2)}/s`} />
           <Legend items={top(et, errors)} {...e} onAll={undefined} />
         </Card>
         <Card header={<><Title info>Top 5 time consuming transactions</Title><Select label="Time shown as" value="Total" options={['Total']} /></>}>

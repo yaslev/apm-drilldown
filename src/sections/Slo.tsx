@@ -33,7 +33,7 @@ export function Slo() {
   return (
     <>
       <Card header={<Title info>Statuses over time</Title>} actions={<IconButton icon={MoreVertical} label="Chart actions" />}>
-        <TimeChart label="SLO statuses per day" type="bar" series={legend.visible} categories={days.map((_, i) => `Dec ${i + 4}`)} xTicks={[]} yTicks={[0, 20, 40, 60].map(at => ({ at, label: String(at) }))} yMax={60} height={220} />
+        <TimeChart label="SLO statuses per day" type="bar" series={legend.visible} categories={days.map((_, i) => `Dec ${i + 4}`)} xTicks={[]} yTicks={[0, 20, 40, 60].map(at => ({ at, label: String(at) }))} yMax={60} />
         <Legend items={[...series].reverse()} {...legend} onAll={undefined} />
       </Card>
       <Card flush>

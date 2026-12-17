@@ -54,20 +54,20 @@ function DatabaseDrawer({ name }: { name: string }) {
           <Grid min={320} pairs>
             <Card header={<Title info>Time consuming</Title>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><SegmentedControl label="Values shown as" value={unit} onChange={setUnit} segments={[{ value: '%', icon: Percent }, { value: '#', icon: Hash }]} iconOnly /><IconButton icon={Maximize} label="Expand" size={14} /><IconButton icon={MoreVertical} label="Time consuming actions" size={14} /></>}>
               <div className="chart-with-side is-narrow">
-                <TimeChart label="Time consuming by database" type="area" stacked series={c.visible} xTicks={TIME} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} height={220} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} sync="db" />
+                <TimeChart label="Time consuming by database" type="area" stacked series={c.visible} xTicks={TIME} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} sync="db" />
                 <Legend vertical title="Databases" items={consuming} {...c} />
               </div>
             </Card>
             <Card header={<><Title>Query time</Title><Select label="Query time by" value="Service" options={['Service']} /></>}>
-              <TimeChart label="Query time by operation" series={o.visible} xTicks={TIME} yTicks={ticks({ '5ms': 5, '7.5ms': 7.5 })} yMin={2} yMax={7.5} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} height={200} sync="db" />
+              <TimeChart label="Query time by operation" series={o.visible} xTicks={TIME} yTicks={ticks({ '5ms': 5, '7.5ms': 7.5 })} yMin={2} yMax={7.5} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} sync="db" />
               <Legend items={ops} {...o} onAll={undefined} />
             </Card>
             <Card header={<><Title>Queries</Title><Select label="Queries shown" value="Top 5 (of 35)" options={['Top 5 (of 35)']} /></>}>
-              <TimeChart label="Queries over time" type="bar" series={x.visible} xTicks={TIME} yTicks={y5} yMax={5} deployAt={DEPLOY} health={HEALTH_STRIP} height={190} sync="db" />
+              <TimeChart label="Queries over time" type="bar" series={x.visible} xTicks={TIME} yTicks={y5} yMax={5} deployAt={DEPLOY} health={HEALTH_STRIP} sync="db" />
               <Legend items={[...calls].reverse()} {...x} onAll={undefined} />
             </Card>
             <Card header={<><Title>Number of failures</Title><Select label="Failures shown" value="Top 5 (of 35)" options={['Top 5 (of 35)']} /></>}>
-              <TimeChart label="Failures over time" type="bar" series={f.visible} xTicks={TIME} yTicks={y5} yMax={5} deployAt={DEPLOY} health={HEALTH_STRIP} height={190} sync="db" />
+              <TimeChart label="Failures over time" type="bar" series={f.visible} xTicks={TIME} yTicks={y5} yMax={5} deployAt={DEPLOY} health={HEALTH_STRIP} sync="db" />
               <Legend items={[...failures].reverse()} {...f} onAll={undefined} />
             </Card>
           </Grid>

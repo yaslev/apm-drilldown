@@ -19,11 +19,11 @@ const CHARTS = [
   {
     name: 'Memory heap usage', info: 'Used JVM heap per pod. The dashed line is the 512 MB heap limit.',
     series: [...perPod(260, 500, 18), { name: 'Heap limit', color: 'var(--status-critical)', values: Array(16).fill(512), dashed: true, faint: true }],
-    y: ticks({ '0': 0, '128 MB': 128, '256 MB': 256, '384 MB': 384, '512 MB': 512 }), max: 560, format: (v: number) => `${v} MB`,
+    y: ticks({ '0': 0, '128 MB': 128, '256 MB': 256, '384 MB': 384, '512 MB': 512, '640 MB': 640 }), max: 640, format: (v: number) => `${v} MB`,
   },
   {
     name: 'Garbage collection duration', info: 'Time per pod spent in GC pauses, per minute.',
-    series: perPod(40, 310, 6), y: ticks({ '0': 0, '100 ms': 100, '200 ms': 200, '300 ms': 300 }), max: 340, format: (v: number) => `${v} ms`,
+    series: perPod(40, 310, 6), y: ticks({ '0': 0, '100 ms': 100, '200 ms': 200, '300 ms': 300, '400 ms': 400 }), max: 400, format: (v: number) => `${v} ms`,
   },
   {
     name: 'CPU utilization', info: 'CPU used per pod, as a share of its CPU limit.',
@@ -35,7 +35,7 @@ function RuntimeChart({ c }: { c: typeof CHARTS[number] }) {
   const legend = useLegend(c.series)
   return (
     <Card header={<span title={c.info}><Title info>{c.name}</Title></span>}>
-      <TimeChart label={c.name} series={legend.visible} xTicks={TIME} yTicks={c.y} yMax={c.max} deployAt={DEPLOY} format={c.format} height={200} />
+      <TimeChart label={c.name} series={legend.visible} xTicks={TIME} yTicks={c.y} yMax={c.max} deployAt={DEPLOY} format={c.format} />
       <Legend items={c.series.filter(s => !s.faint)} {...legend} onAll={undefined} />
     </Card>
   )

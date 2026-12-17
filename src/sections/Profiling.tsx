@@ -26,7 +26,7 @@ export function Profiling() {
       <Card header={<><Title>CPU usage</Title><div className="query-row"><Title icon={Filter}>Filtered by</Title><IconButton icon={Plus} label="Add filter" tone="accent" size={14} /></div></>} actions={<Switch label="Compare" checked={compare} onChange={setCompare} />}>{null}</Card>
       <Card header={<><Title info>CPU utilization</Title><Select label="CPU utilization by" value="By pod" options={['By pod']} /></>} actions={<SegmentedControl label="Unit" value={unit} onChange={setUnit} segments={[{ value: 'Cores', icon: Cpu }, { value: 'Time', icon: Timer }]} />}>
         <div className="chart-with-side is-wide">
-          <TimeChart label="CPU utilization by pod" series={pods} xTicks={times.map((label, i) => ({ label, at: .04 + i * .092 })).filter((_, i) => i % 2 === 0)} yTicks={ticks({ '1mC': 1, '2mC': 2, '3mC': 3, '4mC': 4, '5mC': 5 })} yMin={.5} yMax={5} format={v => `${v.toFixed(2)}mC`} height={190} />
+          <TimeChart label="CPU utilization by pod" series={pods} xTicks={times.map((label, i) => ({ label, at: .04 + i * .092 })).filter((_, i) => i % 2 === 0)} yTicks={ticks({ '1mC': 1, '2mC': 2, '3mC': 3, '4mC': 4, '5mC': 5 })} yMin={.5} yMax={5} format={v => `${v.toFixed(2)}mC`} />
           <div><DataTable dense label="Pods" columns={podColumns} rows={pods} rowKey={s => s.name} /><p className="total-row"><strong>Total cores</strong> 3.22mC</p></div>
         </div>
       </Card>

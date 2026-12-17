@@ -2,8 +2,8 @@
    12px text, 6px card radius, 4px segmented radius, 32px Aggregate / Group by buttons,
    monospace query line, 33px table header with secondary-colour labels. */
 .logs-query { display: flex; flex-direction: column; gap: 8px; }
-.logs-dataset { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; height: 30px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); color: var(--text-secondary); }
-.logs-query-input { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
+.logs-dataset { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; height: 30px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); color: var(--text-secondary); }
+.logs-query-input { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-card); }
 .logs-query-input:focus-within { border-color: var(--border-interactive); }
 .logs-query-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text-primary); font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .logs-query-lang { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--border-subtle); color: var(--text-secondary); }

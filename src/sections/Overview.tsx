@@ -54,13 +54,13 @@ export function Overview() {
             <Legend items={[...throughput].reverse()} {...t} onAll={undefined} />
           </Card>
           <Card header={<Title icon={Server}>Running pods</Title>}>
-            <TimeChart label="Running pods over time" series={pods} xTicks={TIME} yTicks={ticks({ '0': 0, '25': 25 })} yMax={25} deployAt={DEPLOY} tip={podsTip} height={196} />
+            <TimeChart label="Running pods over time" series={pods} xTicks={TIME} yTicks={ticks({ '0': 0, '25': 25 })} yMax={25} deployAt={DEPLOY} tip={podsTip} />
           </Card>
           <Card header={<><Title>Apdex by</Title><Select label="Apdex by" value="Service" options={['Service']} /><Count>{apdexAvg}</Count></>}>
-            <TimeChart label="Apdex over time" series={apdex} xTicks={TIME} yTicks={ticks({ '0': 0, '1': 1 })} yMax={1} deployAt={DEPLOY} health={HEALTH_STRIP} height={196} />
+            <TimeChart label="Apdex over time" series={apdex} xTicks={TIME} yTicks={ticks({ '0': 0, '1': 1 })} yMax={1} deployAt={DEPLOY} health={HEALTH_STRIP} />
           </Card>
           <Card header={<><Title>Latency by</Title><Select label="Latency by" value="Service" options={['Service']} /></>}>
-            <TimeChart label="Latency over time" series={l.visible} xTicks={TIME} yTicks={ticks({ '0ms': 0, '5ms': 5 })} yMax={7} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} />
+            <TimeChart label="Latency over time" series={l.visible} xTicks={TIME} yTicks={ticks({ '0ms': 0, '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5 })} yMax={7.5} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} />
             <Legend items={latency} {...l} onAll={undefined} />
           </Card>
         </Grid>
