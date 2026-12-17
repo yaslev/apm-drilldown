@@ -122,7 +122,7 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
         <div className="log-callout" role="note">
           <CircleAlert size={16} aria-hidden />
           <div>
-            <strong>Likely cause: release {DEPLOY_VERSION} overloaded the cache</strong>
+            <strong>Why this request failed</strong>
             <span className="log-callout-meta">After the 07:04 release, orders-api stopped reusing its connections to the cache (Redis) and opened a new one for every request. At 07:05 the cache reached its limit of 10,000 connections and turned new ones away, and requests failed. {o.message.startsWith('timeout') ? 'This request failed just before that: the cache was already so busy it waited 2 seconds for a connection and gave up.' : 'This request is one of them.'} The rollback at 07:07 fixed it. Click a step to see its log line.</span>
             <ol className="log-steps">
               {steps.map(({ line: l, text }) => (
