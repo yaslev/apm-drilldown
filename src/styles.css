@@ -468,7 +468,7 @@ table.is-fit td .truncate { display: block; }
 .dep-list-volume { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .dep-list-volume .volume-bar { width: 64px; }
 .dep-map-pane { position: relative; min-width: 0; }
-.dep-map-bar { position: absolute; z-index: 1; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-md); color: var(--text-secondary); }
+.dep-map-bar { position: absolute; z-index: 1; top: 16px; left: 16px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); color: var(--text-secondary); }
 
 /* Password screen for the shared preview link */
 .gate { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
