@@ -12,7 +12,7 @@ export default meta
 type Story = StoryObj
 
 type Row = { name: string; health: Health; requests: string }
-const rows: Row[] = [{ name: 'Blueptints-sink', health: 'Critical', requests: '3,000' }, { name: 'powerSimulator', health: 'Warning', requests: '300' }, { name: 'cassandra', health: 'Healthy', requests: '1,345' }, { name: 'capacityTester', health: 'Unavailable', requests: '0' }]
+const rows: Row[] = [{ name: 'orders-api', health: 'Critical', requests: '3,000' }, { name: 'paymentGateway', health: 'Warning', requests: '300' }, { name: 'cassandra', health: 'Healthy', requests: '1,345' }, { name: 'stockReserver', health: 'Unavailable', requests: '0' }]
 const columns: Column<Row>[] = [{ key: 'name', header: 'Entity', render: r => <strong>{r.name}</strong> }, { key: 'h', header: 'Health', render: r => <HealthTag value={r.health} /> }, { key: 'r', header: 'Requests', align: 'right', render: r => r.requests }]
 const accent = { Critical: 'var(--status-critical)', Warning: 'var(--status-warning)', Healthy: 'var(--status-ok)', Unavailable: undefined }
 /** 32px header, 44px rows, 0 8px cell padding. */

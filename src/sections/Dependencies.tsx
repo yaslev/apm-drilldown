@@ -12,11 +12,11 @@ import type { Health } from '../data/types'
 type Row = { name: string; runtime: Runtime; relation: 'Current' | 'Upstream' | 'Downstream'; health: Health; type: string; requests: string }
 const C = 'Critical', W = 'Warning', H = 'Healthy', U = 'Unavailable', up = 'Upstream', down = 'Downstream'
 const rows = ([
-  ['Blueptints-sink', 'java', 'Current', C, 'Service', '3000.000.000'], ['powerSimulator', 'python', up, C, 'Non instrumented', '300.000.000'],
-  ['postgres', 'postgres', up, C, 'Instrumented'], ['stressTester', 'python', up, C, 'Database'], ['loadBalancer', 'python', up, C, 'Service'], ['mysql', 'postgres', up, W, 'Messaging Bus'],
-  ['performanceEvaluator', 'python', down, W, 'Instrumented'], ['capacityTester', 'python', down, U, 'Service'], ['responseTimeCh…', 'python', down, U, 'Messaging Bus'],
-  ['trafficSimulator', 'python', down, H, 'Instrumented'], ['cassandra', 'postgres', down, H, 'Service'], ['bandwidthTester', 'python', down, H, 'Messaging Bus'],
-  ['loadProfiler', 'python', down, H, 'Non instrumented'], ['postgres', 'postgres', down, H, 'Service'],
+  ['orders-api', 'java', 'Current', C, 'Service', '3000.000.000'], ['paymentGateway', 'python', up, C, 'Non instrumented', '300.000.000'],
+  ['postgres', 'postgres', up, C, 'Instrumented'], ['fraudScreen', 'python', up, C, 'Database'], ['edgeGateway', 'python', up, C, 'Service'], ['mysql', 'postgres', up, W, 'Messaging Bus'],
+  ['pricingEngine', 'python', down, W, 'Instrumented'], ['stockReserver', 'python', down, U, 'Service'], ['recommendationEn…', 'python', down, U, 'Messaging Bus'],
+  ['cartService', 'python', down, H, 'Instrumented'], ['cassandra', 'postgres', down, H, 'Service'], ['invoiceBuilder', 'python', down, H, 'Messaging Bus'],
+  ['shippingQuotes', 'python', down, H, 'Non instrumented'], ['postgres', 'postgres', down, H, 'Service'],
 ] as const).map(([name, runtime, relation, health, type, requests = '1.345.34354']): Row => ({ name, runtime, relation, health, type, requests }))
 
 /* The map on the right follows the Coralogix "Analyze" dependency map, kept simple: the service in the middle,
@@ -25,11 +25,11 @@ const rows = ([
 type Node = { name: string; runtime: Runtime; health: Health; type: string; requests: string; latency?: string }
 // One request volume per row, used by both the list and the map, so the two always agree and no two services share a number.
 const volumes = [569, 571, 31, 1, 412, 96, 233, 27, 12, 845, 120, 64, 8, 3]
-const LATENCY: Record<string, string> = { powerSimulator: '3.23s', postgres: '603µs', stressTester: '6.5ms', performanceEvaluator: '41ms', capacityTester: '1.2s', 'responseTimeCh…': '18ms' }
+const LATENCY: Record<string, string> = { paymentGateway: '3.23s', postgres: '603µs', fraudScreen: '6.5ms', pricingEngine: '41ms', stockReserver: '1.2s', 'recommendationEn…': '18ms' }
 const pick = (rel: 'Upstream' | 'Downstream') => rows.map((r, i) => ({ r, i })).filter(({ r }) => r.relation === rel)
 const sideNodes = (rel: 'Upstream' | 'Downstream'): Node[] => pick(rel).slice(0, 3).map(({ r, i }) => ({ ...r, requests: `${volumes[i]} ${volumes[i] === 1 ? 'request' : 'requests'}`, latency: LATENCY[r.name] }))
 const upstream = sideNodes('Upstream'), downstream = sideNodes('Downstream')
-const current: Node = { name: 'Blueptints-sink', runtime: 'java', health: C, type: 'Service', requests: `${volumes[0]} requests` }
+const current: Node = { name: 'orders-api', runtime: 'java', health: C, type: 'Service', requests: `${volumes[0]} requests` }
 
 function MapCard({ node, current: isCurrent, style }: { node: Node; current?: boolean; style: React.CSSProperties }) {
   return (
@@ -68,7 +68,7 @@ function DependencyMap() {
     </div>
   )
 }
-const opens = new Set(['trafficSimulator', 'cassandra'])
+const opens = new Set(['cartService', 'cassandra'])
 // Request volume per row: the number, how many times the current service's volume it is, and a bar, as in the Coralogix Analyze list.
 const BASE = 569, MAX = Math.max(...volumes)
 type Scope = 'All' | 'Upstream' | 'Downstream'

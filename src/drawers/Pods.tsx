@@ -17,15 +17,15 @@ export type Pod = { name: string; status: Status; node: string; age: string; res
 const tone: Record<Status, Tone> = { Failed: 'red', Pending: 'orange', Running: 'green' }
 // The pods listed in the Make file's metrics drawer.
 const pods: Pod[] = ([
-  ['currencyservice-5fcccf7b7c-5ztfw', 'Failed', 'ip-172-31-26-227', '7d', 7, '20 mCore', '180 MiB'], ['executor-dat-8f9a2c1b4d-3xkz7', 'Pending', 'ip-172-31-26-227', '4d 4h', 1, '20 mCore', '180 MiB'],
-  ['executor-dat-9c2b3e4f5g-6ym8n', 'Running', 'ip-173-31-26-227', '5w 2d', 1, '80 mCore', '180 MiB'], ['executor-dat-7d8e9f0g1h-2zp4m', 'Running', 'ip-172-31-26-227', '4d 4h', 1, '20 mCore', '100 mCore'],
-  ['paymentservice-6a7b8c9d0e-1wq5l', 'Pending', 'ip-172-31-26-227', '4d 4h', 1, '20 mCore', '180 MiB'], ['productcatalog-3d4e5f6g7h-8xr9k', 'Failed', 'ip-172-31-26-227', '7d', 7, '20 mCore', '180 MiB'],
-  ['recommendationservice-2c3d4e5f-6ys0j', 'Pending', 'ip-172-31-26-227', '4d 4h', 1, '20 mCore', '180 MiB'], ['shippingservice-1b2c3d4e5f-7zt1i', 'Running', 'ip-173-31-26-227', '5w 2d', 1, '80 mCore', '180 MiB'],
-  ['checkoutservice-0a1b2c3d4e-5wu2h', 'Running', 'ip-172-31-26-227', '4d 4h', 1, '20 mCore', '100 mCore'], ['adservice-9z8y7x6w5v-4tv3g', 'Pending', 'ip-172-31-26-227', '4d 4h', 1, '20 mCore', '180 MiB'],
+  ['currencyservice-5fcccf7b7c-5ztfw', 'Failed', 'ip-10-0-12-48', '7d', 7, '20 mCore', '180 MiB'], ['orders-worker-8f9a2c1b4d-3xkz7', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'],
+  ['orders-worker-9c2b3e4f5g-6ym8n', 'Running', 'ip-10-0-14-73', '5w 2d', 1, '80 mCore', '180 MiB'], ['orders-worker-7d8e9f0g1h-2zp4m', 'Running', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '100 mCore'],
+  ['paymentservice-6a7b8c9d0e-1wq5l', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'], ['productcatalog-3d4e5f6g7h-8xr9k', 'Failed', 'ip-10-0-12-48', '7d', 7, '20 mCore', '180 MiB'],
+  ['recommendationservice-2c3d4e5f-6ys0j', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'], ['shippingservice-1b2c3d4e5f-7zt1i', 'Running', 'ip-10-0-14-73', '5w 2d', 1, '80 mCore', '180 MiB'],
+  ['checkoutservice-0a1b2c3d4e-5wu2h', 'Running', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '100 mCore'], ['adservice-9z8y7x6w5v-4tv3g', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'],
 ] as const).map(([name, status, node, age, restarts, cpu, memReq]): Pod => ({ name, status, node: `${node}.us-east-2.compute.internal`, age, restarts, cpu, memReq }))
 
 const wave = [36, 37, 38, 39, 38, 36, 34, 35, 36, 37, 38, 39, 40, 40.5, 41]
-const cpu: Series[] = ['green-500', 'cyan-500', 'blue-500', 'purple-600', 'magenta-500'].map((c, i) => ({ name: `executor-dat… ${i + 1}`, label: 'executor-dat…  50 mcores', color: `var(--c-${c})`, values: shift(wave, i * 1.6 - (i ? 0 : 3)) }))
+const cpu: Series[] = ['green-500', 'cyan-500', 'blue-500', 'purple-600', 'magenta-500'].map((c, i) => ({ name: `orders-worker… ${i + 1}`, label: 'orders-worker…  50 mcores', color: `var(--c-${c})`, values: shift(wave, i * 1.6 - (i ? 0 : 3)) }))
 const days = ['06/16', '06/18', '06/21'].map((label, i) => ({ at: i / 2, label }))
 
 function PodsCpu() {

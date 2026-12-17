@@ -69,7 +69,7 @@ function ServiceDrawer({ timeRange, onClose }: { timeRange: ReactNode; onClose: 
     return () => document.removeEventListener('keydown', esc)
   }, [onClose])
   return (
-    <div ref={frame} className={`service-drawer${wide ? ' is-wide' : ''}${size.dragging ? ' is-resizing' : ''}`} style={!wide && size.width ? { width: size.width } : undefined} role="dialog" aria-label="Blueptints-sink" tabIndex={-1}>
+    <div ref={frame} className={`service-drawer${wide ? ' is-wide' : ''}${size.dragging ? ' is-resizing' : ''}`} style={!wide && size.width ? { width: size.width } : undefined} role="dialog" aria-label="orders-api" tabIndex={-1}>
       {!wide && size.handle('service drawer', frame)}
       {/* One service only, so no tab bar: link, expand and close sit at the end of the header. */}
       <div ref={scroller} className="drawer-content"><Drilldown timeRange={timeRange} scroller={scroller} actions={<>
@@ -111,7 +111,7 @@ function Drilldown({ timeRange, scroller, actions }: { timeRange: ReactNode; scr
     <>
       <header className="page-header">
         <div>
-          <div className="row"><ServiceIcon runtime="java" size={22} /><h1>Blueptints-sink</h1><span className="divider" /><Title icon={Thermometer}>Health:</Title><HealthTag value="Critical" /><span className="divider" /><Select label="Environments" value="Environments (1/10)" options={['Environments (1/10)']} /></div>
+          <div className="row"><ServiceIcon runtime="java" size={22} /><h1>orders-api</h1><span className="divider" /><Title icon={Thermometer}>Health:</Title><HealthTag value="Critical" /><span className="divider" /><Select label="Environments" value="Environments (1/10)" options={['Environments (1/10)']} /></div>
         </div>
         <div className="row">
           <IconButton icon={Rows2} label="Manage sections" onClick={() => setManaging(true)} />

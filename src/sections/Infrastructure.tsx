@@ -18,22 +18,22 @@ type Resource = { name: string; health: Health; status: string; age: string; pod
 type Group = { type: string; resources: Resource[] }
 const healthTone: Record<Health, Tone> = { Critical: 'red', Healthy: 'green', Unmonitored: 'grey' }
 const statusTone = (s: string): Tone => s === 'Failed' ? 'red' : s === 'Pending' ? 'orange' : 'green'
-const NODE = 'ip-172-31-26-227.us-east-2.compute.internal'
+const NODE = 'ip-10-0-12-48.us-east-2.compute.internal'
 
 const hashes = ['5fcccf7b7c-5ztfw', '8f9a2c1b4d-3xkz7', '9c2b3e4f5g-6ym8n', '7d8e9f0g1h-2zp4m', '6a7b8c9d0e-1wq5l', '3d4e5f6g7h-8xr9k', '2c3d4e5f6g-6ys0j']
 const pods: Pod[] = Array.from({ length: 21 }, (_, i) => {
   const status = i < 5 ? 'Failed' : i < 8 ? 'Pending' : 'Running'
   const role = i % 3 === 2 ? 'worker' : 'api'
-  return { name: `blueptints-sink-${role}-${hashes[i % hashes.length].replace(/^./, String.fromCharCode(97 + i))}`, status, node: NODE, age: i < 8 ? '11m' : ['21h 27min', '2d 7h', '4d 4h', '5w 2d'][i % 4], restarts: i < 5 ? 7 : i < 8 ? 1 : 0, cpu: '20 mCore', memReq: '180 MiB' }
+  return { name: `orders-${role}-${hashes[i % hashes.length].replace(/^./, String.fromCharCode(97 + i))}`, status, node: NODE, age: i < 8 ? '11m' : ['21h 27min', '2d 7h', '4d 4h', '5w 2d'][i % 4], restarts: i < 5 ? 7 : i < 8 ? 1 : 0, cpu: '20 mCore', memReq: '180 MiB' }
 })
 const podHealth = (p: Pod): Health => p.status === 'Running' ? 'Healthy' : 'Critical'
 const groups: Group[] = [
   { type: 'Containers', resources: pods.map(p => ({ name: `${p.name}/sink`, health: podHealth(p), status: p.status, age: p.age, trend: true })) },
-  { type: 'Deployments', resources: [{ name: 'blueptints-sink-api', health: 'Critical', status: 'Available', age: '5w 2d' }, { name: 'blueptints-sink-worker', health: 'Healthy', status: 'Available', age: '5w 2d' }] },
-  { type: 'Horizontal Pod Autoscalers', resources: [{ name: 'blueptints-sink-api', health: 'Healthy', status: 'Active', age: '5w 2d' }, { name: 'blueptints-sink-worker', health: 'Healthy', status: 'Active', age: '5w 2d' }] },
+  { type: 'Deployments', resources: [{ name: 'orders-api', health: 'Critical', status: 'Available', age: '5w 2d' }, { name: 'orders-worker', health: 'Healthy', status: 'Available', age: '5w 2d' }] },
+  { type: 'Horizontal Pod Autoscalers', resources: [{ name: 'orders-api', health: 'Healthy', status: 'Active', age: '5w 2d' }, { name: 'orders-worker', health: 'Healthy', status: 'Active', age: '5w 2d' }] },
   { type: 'Pods', resources: pods.map(p => ({ name: p.name, health: podHealth(p), status: p.status, age: p.age, pod: p, trend: true })) },
-  { type: 'Replica Sets', resources: [{ name: 'blueptints-sink-api-6d4f9c7b8', health: 'Critical', status: 'Available', age: '11m' }, { name: 'blueptints-sink-api-5fcccf7b7c', health: 'Healthy', status: 'Available', age: '2d 7h' }, { name: 'blueptints-sink-worker-8f9a2c1b4d', health: 'Healthy', status: 'Available', age: '4d 4h' }, { name: 'blueptints-sink-worker-7d8e9f0g1h', health: 'Healthy', status: 'Available', age: '5w 2d' }] },
-  { type: 'Services', resources: [{ name: 'blueptints-sink', health: 'Healthy', status: 'Active', age: '5w 2d' }, { name: 'blueptints-sink-headless', health: 'Healthy', status: 'Active', age: '5w 2d' }] },
+  { type: 'Replica Sets', resources: [{ name: 'orders-api-6d4f9c7b8', health: 'Critical', status: 'Available', age: '11m' }, { name: 'orders-api-5fcccf7b7c', health: 'Healthy', status: 'Available', age: '2d 7h' }, { name: 'orders-worker-8f9a2c1b4d', health: 'Healthy', status: 'Available', age: '4d 4h' }, { name: 'orders-worker-7d8e9f0g1h', health: 'Healthy', status: 'Available', age: '5w 2d' }] },
+  { type: 'Services', resources: [{ name: 'orders', health: 'Healthy', status: 'Active', age: '5w 2d' }, { name: 'orders-headless', health: 'Healthy', status: 'Active', age: '5w 2d' }] },
 ]
 const total = groups.reduce((n, g) => n + g.resources.length, 0)
 const countBy = <K extends string>(rs: Resource[], key: (r: Resource) => K) => rs.reduce((m, r) => ({ ...m, [key(r)]: (m[key(r)] ?? 0) + 1 }), {} as Partial<Record<K, number>>)

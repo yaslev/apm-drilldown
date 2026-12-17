@@ -12,9 +12,9 @@ type Story = StoryObj
 
 const stats = ['233 Requests', '10% Errors', '300s']
 const nodes: MapNode[] = [
-  { id: 'root', name: 'Blueptints-sink', runtime: 'java', health: 'Critical', level: 0 },
+  { id: 'root', name: 'orders-api', runtime: 'java', health: 'Critical', level: 0 },
   { id: 'a', name: 'throughputAnalyzer', runtime: 'python', health: 'Warning', level: 1, stats, from: 'root' },
-  { id: 'b', name: 'capacityTester', runtime: 'python', health: 'Unavailable', level: 1, stats, from: 'root' },
+  { id: 'b', name: 'stockReserver', runtime: 'python', health: 'Unavailable', level: 1, stats, from: 'root' },
   { id: 'c', name: 'identity-service', runtime: 'python', health: 'Healthy', level: 2, stats, from: 'a' },
 ]
 export const ContextMapStory: Story = { name: 'Context map', render: () => <Card flush><div style={{ display: 'grid', height: 380 }}><ContextMap nodes={nodes} highlight="a" /></div></Card> }

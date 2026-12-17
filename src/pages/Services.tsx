@@ -18,10 +18,10 @@ export type Service = { name: string; runtime: Runtime; env: 'production' | 'sta
 
 // Demo services shown behind the blur on the live page, plus this prototype's own service first.
 const names: [string, Runtime][] = [
-  ['Blueptints-sink', 'java'], ['payment-svc', 'java'], ['postgres-main', 'postgres'], ['search-svc', 'python'], ['checkout', 'java'], ['inventory-sync', 'python'],
-  ['recommendation', 'python'], ['notifications', 'python'], ['auth-gateway', 'java'], ['cart-svc', 'java'], ['shipping-svc', 'python'], ['currency-svc', 'java'],
-  ['ad-svc', 'java'], ['email-svc', 'python'], ['frontend', 'java'], ['redis-cache', 'postgres'], ['kafka-consumer', 'java'], ['user-profile', 'python'],
-  ['order-history', 'python'], ['fraud-detection', 'java'], ['image-resizer', 'python'],
+  ['orders-api', 'java'], ['payments-api', 'java'], ['catalog-db', 'postgres'], ['product-search', 'python'], ['checkout-api', 'java'], ['stock-sync', 'python'],
+  ['suggestions-svc', 'python'], ['notify-svc', 'python'], ['login-gateway', 'java'], ['basket-svc', 'java'], ['delivery-svc', 'python'], ['pricing-svc', 'java'],
+  ['promo-svc', 'java'], ['mailer-svc', 'python'], ['storefront-web', 'java'], ['session-cache', 'postgres'], ['events-consumer', 'java'], ['customer-profile', 'python'],
+  ['purchase-history', 'python'], ['risk-check', 'java'], ['media-resizer', 'python'],
 ]
 const healthOf = (i: number): Health => i === 0 ? 'Critical' : [3, 5, 7, 11, 15].includes(i) ? 'Critical' : [9, 13, 18].includes(i) ? 'Warning' : i === 20 ? 'Unavailable' : 'Healthy'
 export const services: Service[] = names.map(([name, runtime], i) => ({

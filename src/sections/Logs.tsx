@@ -34,12 +34,12 @@ const k = (v: number) => (v >= 1 ? `${v.toFixed(1)}K` : `${Math.round(v * 1000)}
 type FieldDef = { name: string; values: [string, string][] }
 const pinned: FieldDef[] = [
   { name: 'severity', values: [['Info', '71%'], ['Error', '17%'], ['Warning', '9%'], ['Critical', '3%']] },
-  { name: 'subsystemName', values: [['blueptints-sink-api', '64%'], ['blueptints-sink-worker', '36%']] },
-  { name: 'kubernetes.pod_name', values: [['blueptints-sink-api-7f9c6d-x2kqp', '22%'], ['blueptints-sink-api-7f9c6d-m8hzt', '19%'], ['blueptints-sink-worker-5b8d4-q7wlc', '14%']] },
+  { name: 'subsystemName', values: [['orders-api', '64%'], ['orders-worker', '36%']] },
+  { name: 'kubernetes.pod_name', values: [['orders-api-7f9c6d-x2kqp', '22%'], ['orders-api-7f9c6d-m8hzt', '19%'], ['orders-worker-5b8d4-q7wlc', '14%']] },
 ]
 const others: FieldDef[] = ['applicationName', 'http.status_code', 'http.method', 'http.route', 'trace_id', 'span_id', 'kubernetes.namespace_name', 'kubernetes.container_name', 'kubernetes.node_name', 'cloud.region', 'logger', 'thread', 'duration_ms', 'exception.type']
   .map(name => ({ name, values: [] }))
-others[0].values = [['blueptints', '100%']]
+others[0].values = [['orders', '100%']]
 others[1].values = [['200', '78%'], ['503', '13%'], ['500', '6%'], ['429', '3%']]
 
 function Field({ def, defaultOpen = false }: { def: FieldDef; defaultOpen?: boolean }) {
@@ -66,16 +66,16 @@ const raw: [string, Severity, string, string][] = [
   ['07:05:02.118', 'Error', 'POST /v2/sink/batch failed status=500 error="NullPointerException at BatchWriter.flush"', 'api'],
   ['07:04:48.655', 'Warning', 'Slow request POST /v2/sink/batch duration_ms=4120 threshold_ms=2000', 'api'],
   ['07:04:23.940', 'Warning', 'Heap usage 87% of limit after restart, GC pause 412ms', 'api'],
-  ['07:04:12.004', 'Info', 'Deployment rolled out image=blueptints-sink:2.14.0 replicas=21', 'api'],
+  ['07:04:12.004', 'Info', 'Deployment rolled out image=orders:2.14.0 replicas=21', 'api'],
   ['07:03:55.517', 'Info', 'GET /healthz status=200 duration_ms=2', 'api'],
   ['07:02:19.282', 'Info', 'Flushed 500 records to storage in 61ms', 'worker'],
 ]
-const rows: Row[] = raw.map(([t, severity, content, sub], i) => ({ n: i + 1, time: `17/12/2026 ${t}`, severity, content, subsystem: `blueptints-sink-${sub}` }))
+const rows: Row[] = raw.map(([t, severity, content, sub], i) => ({ n: i + 1, time: `17/12/2026 ${t}`, severity, content, subsystem: `orders-${sub}` }))
 const columns: Column<Row>[] = [
   { key: 'time', header: 'Timestamp', width: 190, render: r => <span className="logs-time"><i style={{ background: sevColor[r.severity] }} aria-hidden />{r.time}</span> },
   { key: 'sev', header: 'Severity', width: 90, render: r => <Tag tone={sevTone[r.severity]}>{r.severity}</Tag> },
   { key: 'content', header: 'Content', render: r => <code className="logs-content" title={r.content}>{r.content}</code> },
-  { key: 'app', header: 'Application', width: 110, render: () => 'blueptints' },
+  { key: 'app', header: 'Application', width: 110, render: () => 'orders' },
   { key: 'sub', header: 'Subsystem', width: 180, render: r => <span className="truncate">{r.subsystem}</span> },
 ]
 
@@ -83,7 +83,7 @@ type Mode = 'Builder' | 'DataPrime' | 'AI Prompt'
 type Tab = 'Overview' | 'Logs' | 'Templates'
 export function Logs() {
   const [q, setQ] = useState(''), [fields, setFields] = useState(true), [mode, setMode] = useState<Mode>('Builder'), [tab, setTab] = useState<Tab>('Logs')
-  const [query, setQuery] = useState('subsystemName:"blueptints-sink-api" AND NOT http.route:"/healthz"')
+  const [query, setQuery] = useState('subsystemName:"orders-api" AND NOT http.route:"/healthz"')
   const [cmp, setCmp] = useState<'No comparison' | 'Previous period'>('No comparison')
   const legend = useLegend(series)
   const match = (f: FieldDef) => f.name.toLowerCase().includes(q.trim().toLowerCase())

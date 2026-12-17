@@ -10,8 +10,8 @@ import { Count } from '../components/tags'
 import { DEPLOY, HEALTH_STRIP, TIME, align, curve, shift, ticks } from '../data/shared'
 import { ExternalCalls, calls, consuming } from '../sections/ExternalCalls'
 
-/** Opened from the cassandra and trafficSimulator rows in Dependencies, as in the Make file. */
-export const dependencyTab = (name: string): DrawerTab => name === 'trafficSimulator'
+/** Opened from the cassandra and cartService rows in Dependencies, as in the Make file. */
+export const dependencyTab = (name: string): DrawerTab => name === 'cartService'
   ? { id: `dep-${name}`, title: name, body: <><DrawerHeader icon={<ServiceIcon runtime="python" />} title={`${name} : external call`} /><div className="drawer-body"><ExternalCalls /></div></> }
   : { id: `dep-${name}`, title: name, body: <DatabaseDrawer name={name} /> }
 
@@ -25,7 +25,7 @@ type Row = { op: string; system: 'dynamodb' | 'postgresql'; db: string; table: s
 const rows: Row[] = [
   { op: 'Update', system: 'dynamodb', db: 'billing_db', table: '["billing_transactions"]', p95: 536, delta: '+19%', up: true, ms: 9400, share: '94%' },
   { op: 'Insert', system: 'postgresql', db: 'dynamod.eu-north-1', table: '["customers_data"]', p95: 429, delta: '13%', ms: 4700, share: '47%' },
-  { op: 'Select', system: 'dynamodb', db: 'cll-dynamodb', table: '["customer_logs"]', p95: 583, delta: '13%', ms: 1800, share: '18%' },
+  { op: 'Select', system: 'dynamodb', db: 'orders-dynamodb', table: '["order_events"]', p95: 583, delta: '13%', ms: 1800, share: '18%' },
   { op: 'Select', system: 'postgresql', db: 'orders_db', table: '["orders"]', p95: 312, delta: '8%', ms: 1200, share: '12%' },
   { op: 'Delete', system: 'dynamodb', db: 'sessions', table: '["sessions"]', p95: 204, delta: '4%', ms: 600, share: '6%' },
 ]

@@ -30,5 +30,5 @@ export const ErrorTypeTab = story(errorsTab(), errorTypeTab('404: Not Found'))
 export const PodsCpu = story(podsCpuTab())
 /** From the cassandra row in Dependencies. */
 export const Database = story(dependencyTab('cassandra'))
-/** From the trafficSimulator row in Dependencies. */
-export const ExternalCall = story(dependencyTab('trafficSimulator'))
+/** From the cartService row in Dependencies. */
+export const ExternalCall = story(dependencyTab('cartService'))
