@@ -494,3 +494,5 @@ table.is-fit td .truncate { display: block; }
   .services main > .card.is-flush > .table-fill { flex: 1; min-height: 0; overflow: hidden; }
 }
 .services main > .card .toolbar .search { margin-left: 8px; } /* 16px from the count, not 8 */
+.dep-node-text .tag { height: 18px; padding: 0 6px; }
+.dep-node-text { gap: 2px; line-height: 16px; }

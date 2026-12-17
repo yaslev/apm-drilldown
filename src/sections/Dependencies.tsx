@@ -5,6 +5,7 @@ import { IconButton, SearchInput, SegmentedControl, Select } from '../components
 import { useDrawer } from '../components/Drawer'
 import { Card } from '../components/layout'
 import { dependencyTab } from '../drawers/Dependency'
+import { HealthTag } from '../components/tags'
 import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
 import type { Health } from '../data/types'
 
@@ -17,23 +18,25 @@ const rows = ([
   ['trafficSimulator', 'python', down, H, 'Instrumented'], ['cassandra', 'postgres', down, H, 'Service'], ['bandwidthTester', 'python', down, H, 'Messaging Bus'],
   ['loadProfiler', 'python', down, H, 'Non instrumented'], ['postgres', 'postgres', down, H, 'Service'],
 ] as const).map(([name, runtime, relation, health, type, requests = '1.345.34354']): Row => ({ name, runtime, relation, health, type, requests }))
-const accent: Record<Health, string | undefined> = { Critical: 'var(--status-critical)', Warning: 'var(--status-warning)', Healthy: 'var(--status-ok)', Unavailable: undefined }
 
 /* The map on the right follows the Coralogix "Analyze" dependency map, kept simple: the service in the middle,
    the first upstream services on the left and downstream ones on the right, curved lines with the latency,
-   and cards with icon, name, type and request count. */
+   and cards with icon, name, health tag and request count. */
 type Node = { name: string; runtime: Runtime; health: Health; type: string; requests: string; latency?: string }
-const latencies = ['3.23 s', '603 µs', '6.5 ms', '41 ms', '1.2 s']
-const pick = (rel: 'Upstream' | 'Downstream') => rows.filter(r => r.relation === rel)
-const sideNodes = (rel: 'Upstream' | 'Downstream', offset: number): Node[] => pick(rel).slice(0, 3).map((r, i) => ({ ...r, requests: `${[571, 233, 31][i]} Requests`, latency: latencies[(i + offset) % latencies.length] }))
-const upstream = sideNodes('Upstream', 0), downstream = sideNodes('Downstream', 2)
-const current: Node = { name: 'Blueptints-sink', runtime: 'java', health: C, type: 'Service', requests: '569 Requests' }
+// One request volume per row, used by both the list and the map, so the two always agree and no two services share a number.
+const volumes = [569, 571, 31, 1, 412, 96, 233, 27, 12, 845, 120, 64, 8, 3]
+const LATENCY: Record<string, string> = { powerSimulator: '3.23 s', postgres: '603 µs', stressTester: '6.5 ms', performanceEvaluator: '41 ms', capacityTester: '1.2 s', 'responseTimeCh…': '18 ms' }
+const pick = (rel: 'Upstream' | 'Downstream') => rows.map((r, i) => ({ r, i })).filter(({ r }) => r.relation === rel)
+const sideNodes = (rel: 'Upstream' | 'Downstream'): Node[] => pick(rel).slice(0, 3).map(({ r, i }) => ({ ...r, requests: `${volumes[i]} ${volumes[i] === 1 ? 'request' : 'requests'}`, latency: LATENCY[r.name] }))
+const upstream = sideNodes('Upstream'), downstream = sideNodes('Downstream')
+const current: Node = { name: 'Blueptints-sink', runtime: 'java', health: C, type: 'Service', requests: `${volumes[0]} requests` }
 
 function MapCard({ node, current: isCurrent, style }: { node: Node; current?: boolean; style: React.CSSProperties }) {
   return (
     <div className={`dep-node${isCurrent ? ' is-current' : ''}`} style={style} title={`${node.name} · ${node.health}`}>
       <span className="dep-node-icon"><ServiceIcon runtime={node.runtime} size={18} /></span>
-      <span className="dep-node-text"><span className="dep-node-name">{node.health !== 'Healthy' && <i className="dot" style={{ background: accent[node.health] ?? 'var(--status-none)' }} aria-label={node.health} />}<strong className="truncate">{node.name}</strong></span><span className="truncate">{node.type}</span><span className="truncate">{node.requests}</span></span>
+      {/* Name, health as the same status tag used everywhere else, then the request volume. */}
+      <span className="dep-node-text"><strong className="truncate">{node.name}</strong><span><HealthTag value={node.health} /></span><span className="truncate">{node.requests}</span></span>
     </div>
   )
 }
@@ -67,7 +70,6 @@ function DependencyMap() {
 }
 const opens = new Set(['trafficSimulator', 'cassandra'])
 // Request volume per row: the number, how many times the current service's volume it is, and a bar, as in the Coralogix Analyze list.
-const volumes = [569, 571, 31, 1, 412, 96, 233, 31, 12, 845, 120, 64, 8, 3]
 const BASE = 569, MAX = Math.max(...volumes)
 type Scope = 'All' | 'Upstream' | 'Downstream'
 
@@ -102,7 +104,7 @@ export function Dependencies() {
                       {opens.has(r.name) ? <button type="button" className="dep-list-link" onClick={() => open(dependencyTab(r.name))}>{name}</button> : name}
                     </span>
                     <span role="cell" className="dep-list-volume">
-                      <span>{r.volume} ({ratio >= 1 ? Math.round(ratio) : ratio.toFixed(1)}X)</span>
+                      <span>{r.volume} ({ratio < 0.1 ? '<0.1' : +ratio.toFixed(1)}X)</span>
                       <span className="volume-bar"><i style={{ width: `${Math.max(r.volume / MAX * 100, 2)}%` }} /></span>
                     </span>
                   </div>
