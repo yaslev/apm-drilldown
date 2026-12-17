@@ -79,11 +79,17 @@ const segColumns: Column<Seg>[] = [
   { key: 'avgt', header: 'Avg. time', align: 'right', width: 80, render: r => r.count },
   { key: 'spent', header: 'Total time spent', align: 'right', width: 110, render: r => `${r.ms}ms` },
 ]
+// One bar per minute, 07:00–07:14. Errors rise with the 07:04 deploy and fall back after 07:07. Colours as the Throughput chart (live: Successes pink, Errors blue).
+const segErrors = [0.1, 0.1, 0.2, 0.1, 0.6, 1.4, 1.2, 0.3, 0.1, 0.1, 0.2, 0.1, 0.1, 0.2, 0.1]
+const segSuccess = [2.6, 2.4, 2.8, 2.7, 2.3, 1.6, 1.9, 2.6, 2.9, 2.7, 2.5, 2.8, 2.6, 2.4, 2.7]
+const sum = (v: number[]) => Math.round(v.reduce((a, b) => a + b, 0) * 1000)
 const latency: Series[] = [
-  { name: 'Errors', label: '437 Errors', color: 'var(--status-critical)', values: [.9, .9, .9, .9, .9, .9, .9] },
-  { name: 'Success', label: '437 Success', color: 'var(--c-blue-400)', values: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5] },
+  { name: 'Errors', label: `${sum(segErrors).toLocaleString('en-US')} Errors`, color: 'var(--c-blue-400)', values: segErrors },
+  { name: 'Success', label: `${sum(segSuccess).toLocaleString('en-US')} Success`, color: 'var(--c-pink-400)', values: segSuccess },
 ]
-const segLines: Series[] = ['red-600', 'red-400', 'red-300', 'red-500'].map((c, i) => ({ name: ['[Root] POST /api/v2/checkout', 'Billing/Process', 'MySQL Find', 'Redis Get'][i], color: `var(--c-${c})`, values: shift([55, 55.5, 56, 56, 55.5, 55, 55, 55.5, 56, 55.5, 55, 55], -i * 1.2) }))
+// Error rate per segment, one point per minute: low before the deploy, peaking 07:05–07:06, back down by 07:08.
+const segShape = [52, 53, 52, 54, 63, 84, 79, 61, 55, 53, 52, 54, 53, 52, 53]
+const segLines: Series[] = ['red-600', 'red-400', 'red-300', 'red-500'].map((c, i) => ({ name: ['[Root] POST /api/v2/checkout', 'Billing/Process', 'MySQL Find', 'Redis Get'][i], color: `var(--c-${c})`, values: segShape.map((v, k) => +(v - i * 3 - (k > 3 && k < 8 ? i * 4 : 0)).toFixed(1)) }))
 
 /** The Make file's "top 5 transaction segment" view. The values are the Make file's, including "Errors rate 18.3ms". */
 function Segment({ tx }: { tx: Tx }) {
@@ -98,16 +104,12 @@ function Segment({ tx }: { tx: Tx }) {
         {/* The two charts sit next to each other, and stack when the drawer is narrow. */}
         <Grid min={420} pairs>
         <Card header={<Title info>Transaction latency</Title>}>
-          <div className="chart-with-side is-narrow">
-            <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} format={v => `${v}k`} />
-            <Legend vertical items={[...latency].reverse()} />
-          </div>
+          <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} deployAt={DEPLOY} format={v => `${v}k`} />
+          <Legend items={[...latency].reverse()} />
         </Card>
         <Card header={<Title info>Error rate</Title>} actions={<><Select label="Segments shown" value="All" options={['All']} /><span>of 10</span></>}>
-          <div className="chart-with-side is-narrow">
-            <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={45} yMax={100} format={v => `${v.toFixed(1)}%`} />
-            <Legend vertical title="Segments" items={segLines} {...l} onAll={undefined} />
-          </div>
+          <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={40} yMax={100} deployAt={DEPLOY} format={v => `${v.toFixed(1)}%`} />
+          <Legend items={segLines} {...l} onAll={undefined} />
         </Card>
         </Grid>
         <Card flush>

@@ -29,13 +29,16 @@ const main: TimelineRow[] = [
   { name: 'CPU', threshold: '> 90%', events: ev([5.8, 'Critical']), value: '92%' },
   { name: 'Memory', threshold: '> 90%', events: [] },
   { name: 'Incidents', threshold: 'No active P1/P2', events: ev([4.5, 'Warning'], [5.3, 'Critical']), value: '5' },
-  { name: 'P95 Latency', threshold: '> 450µs', events: ev([4.4, 'Warning'], [5.6, 'Critical']), value: '450µs' },
 ]
 // The Make file cuts these descriptions off, so they stay cut off here.
 const more: TimelineRow[] = [
+  // P95 Latency shows only after See more.
+  { name: 'P95 Latency', threshold: '> 450µs', events: ev([4.4, 'Warning'], [5.6, 'Critical']), value: '450µs' },
+  ...[
   ['Apdex', '≥ 0.7'], ['Logs', '> 5%'], ['JVM', '> 20%'], ['OOM (Out of Memory)', 'the number of P…'], ['Instance availability', 'the percentag…'], ['Pods restarts', 'the number of …'], ['Network TCP connections', 'the number of …'],
   ['Network connectivity', 'the number of …'], ['Network round-trip time (RTT)', 'the RTT is an…'], ['DNS Latency', 'the 95th perce…'], ['DNS server errors', 'the number of …'],
-].map(([name, threshold]) => ({ name, threshold, events: [] }))
+].map(([name, threshold]) => ({ name, threshold, events: [] as TimelineRow['events'] })),
+]
 
 export function HealthSection() {
   const [all, setAll] = useState(false)
@@ -49,8 +52,8 @@ export function HealthSection() {
     SLO: e => open(errorsTab(incidentFocus(e.at))),
     Incidents: e => open(errorsTab(incidentFocus(e.at))),
   }
-  // Incidents and P95 Latency are always the last rows, also when See more is open.
-  const rows = (all ? [...main.slice(0, -2), ...more, ...main.slice(-2)] : main).map(r => ({ ...r, onPick: picks[r.name] }))
+  // Incidents is always the last row, also when See more is open.
+  const rows = (all ? [...main.slice(0, -1), ...more, ...main.slice(-1)] : main).map(r => ({ ...r, onPick: picks[r.name] }))
   return (
     <>
       <HealthTimeline times={times} policy={policy} checks={checks} rows={rows} deployAt={DEPLOY} date={RANGE_DATE} timeAt={clockAt} />
