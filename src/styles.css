@@ -45,6 +45,8 @@ svg { flex: none; }
 .section-header h2 { font-size: 14px; line-height: 21px; font-weight: 600; }
 .section-header h2 button { display: flex; align-items: center; gap: 8px; }
 .section-header .title { font-weight: 600; }
+.section-summary { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-left: 24px; }
+.section-summary .stat + .stat { margin-left: 0; }
 .section-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-top: 1px solid var(--border-subtle); }
 .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface-page); border-radius: var(--r-md); }
 .card { display: flex; flex-direction: column; overflow: clip; }
@@ -503,3 +505,4 @@ table.is-fit td .truncate { display: block; }
 .overview-chip-name { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding-right: 4px; color: var(--text-primary); }
 .overview-chip-name svg { color: var(--icon); }
 .overview-chip-name:hover { color: var(--text-link, var(--text-primary)); }
+#services-overview > .section-body { border-top: 0; padding-top: 0; } /* No gap between the Overview header and its charts. */

@@ -3,6 +3,7 @@ import { Download, Settings2 } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Button, SearchInput, Title } from '../components/controls'
 import { DataTable, Pagination, type Column } from '../components/data'
+import { Stat } from '../components/Drawer'
 import { Card, Grid, Section, Toolbar } from '../components/layout'
 import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
 import { Count, HealthTag } from '../components/tags'
@@ -121,7 +122,11 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
       </aside>
       <main>
         {/* Collapsible "Overview", as on live: the summary charts fold away and the table gets the room. */}
-        <Section id="services-overview" title="Overview" pinned removable={false} controls={{ open: overviewOpen, first: true, last: true, onToggle: () => setOverviewOpen(!overviewOpen), onMove: () => {}, onRemove: () => {} }}>
+        <Section id="services-overview" title="Overview" pinned removable={false} summary={<>
+          {(['Critical', 'Warning', 'Healthy', 'Unavailable'] as Health[]).map(h => <span key={h} className="stat"><i className="dot" style={{ background: healthColor[h] }} aria-hidden /><span>{h}</span><Count>{rows.filter(s => s.health === h).length}</Count></span>)}
+          <Stat name="Errors"><Count>{`${errorBars[0].values.reduce((a, b) => a + b, 0).toFixed(1)}K`}</Count></Stat>
+          {latency.map(l => <Stat key={l.name} name={l.name}><Count>{`${Math.round(l.values.reduce((a, b) => a + b, 0) / l.values.length)}ms`}</Count></Stat>)}
+        </>} controls={{ open: overviewOpen, first: true, last: true, onToggle: () => setOverviewOpen(!overviewOpen), onMove: () => {}, onRemove: () => {} }}>
         <div className="summary-charts"><Grid min={280}>
           <Card header={<Title info>Services health</Title>}>
             <div className="hex-box"><HealthMap rows={rows} onPick={onOpen} /></div>

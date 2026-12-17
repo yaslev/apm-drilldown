@@ -23,9 +23,9 @@ export const Toolbar = ({ children, end }: { children: ReactNode; end?: ReactNod
 )
 
 export type SectionControls = { open: boolean; first: boolean; last: boolean; onToggle: () => void; onMove: (by: -1 | 1) => void; onRemove: () => void }
-type SectionProps = { id: string; title: string; info?: boolean; removable?: boolean; /** Always first: no move buttons. */ pinned?: boolean; controls: SectionControls; children: ReactNode }
+type SectionProps = { id: string; title: string; info?: boolean; /** Shown in the header only while the section is folded. */ summary?: ReactNode; removable?: boolean; /** Always first: no move buttons. */ pinned?: boolean; controls: SectionControls; children: ReactNode }
 /** Page section: collapses, moves up and down, and can be removed. */
-export function Section({ id, title, info, removable = true, pinned, controls: c, children }: SectionProps) {
+export function Section({ id, title, info, summary, removable = true, pinned, controls: c, children }: SectionProps) {
   const Chevron = c.open ? ChevronDown : ChevronRight
   return (
     <section id={id} className="section" aria-labelledby={`${id}-title`}>
@@ -33,6 +33,7 @@ export function Section({ id, title, info, removable = true, pinned, controls: c
         <h2 id={`${id}-title`}>
           <button type="button" aria-expanded={c.open} onClick={c.onToggle}><Chevron size={16} aria-hidden /><Title info={info}>{title}</Title></button>
         </h2>
+        {!c.open && summary && <div className="section-summary">{summary}</div>}
         <div className="row">
           {!pinned && <IconButton icon={ArrowUp} label={`Move ${title} up`} disabled={c.first} onClick={() => c.onMove(-1)} />}
           {!pinned && <IconButton icon={ArrowDown} label={`Move ${title} down`} disabled={c.last} onClick={() => c.onMove(1)} />}
