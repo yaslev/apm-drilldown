@@ -117,7 +117,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
           {deployAt !== undefined && <DeployMarker x={left + deployAt * w} height={top + h + strip} />}
         </svg>
       )}
-      {health && width > 0 && <HealthStrip icon spans={health} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
+      {health && width > 0 && <HealthStrip spans={health} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
       {hovered && hover !== null && named.length > 0 && (
         <div className="chart-tip" style={tipLeft > width / 2 ? { right: width - tipLeft + 10 } : { left: tipLeft + 10 }}>
           {heading && <strong>{heading}</strong>}

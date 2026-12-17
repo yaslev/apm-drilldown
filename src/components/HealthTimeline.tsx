@@ -30,9 +30,6 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
     setPosition(f < 0 || f > 1 ? null : f)
     return Math.min(Math.max(f, 0), 1)
   }
-  const policyTip = (at: number) => (
-    <><time>{date} {timeAt(at)}</time>{checks.map(c => <span className="timeline-tip-row" key={c.name}><i className="dot" style={{ background: c.color }} /><strong>{c.name}</strong><span>{c.value}</span></span>)}</>
-  )
   const eventTip = (r: TimelineRow, e: TimelineEvent) => (
     <>
       <time>{date} {timeAt(e.at)}</time>
@@ -61,8 +58,8 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
         </div>
         <div className="timeline-row" role="row">
           <strong role="cell">Policy</strong>
-          <div className="timeline-track" role="cell" aria-label="Overall health over time" onPointerMove={e => place(e.clientX, e.clientY, policyTip(track(e.clientX)))} onPointerLeave={() => setTip(null)}>
-            <HealthStrip spans={policy} tooltip={false} label="Overall health over time" describe={p => `${p.level} ${timeAt(p.from).slice(0, 5)}–${timeAt(p.to).slice(0, 5)}`} />
+          <div className="timeline-track" role="cell" aria-label="Overall health over time">
+            <HealthStrip spans={policy} label="Overall health over time" describe={p => `${p.level} ${timeAt(p.from).slice(0, 5)}–${timeAt(p.to).slice(0, 5)}`} />
           </div>
         </div>
         {rows.map(r => (

@@ -162,9 +162,15 @@ td.empty, p.empty { padding: 32px 12px; text-align: center; color: var(--text-se
 .health-strip-track > i { position: absolute; top: 0; bottom: 0; }
 .timeline-track > .health-strip { position: absolute; left: 0; right: 0; top: calc(50% - 4px); }
 /* Hover label: which stretch is under the pointer. Same look as the chart tooltips. */
-.health-tip { position: absolute; z-index: 6; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--r-lg); background: var(--surface-inverse); color: var(--text-on-color); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.health-tip { position: absolute; z-index: 6; bottom: calc(100% + 8px); transform: translateX(-12px); display: flex; flex-direction: column; gap: 4px; width: max-content; padding: 8px; border-radius: var(--r-md); background: var(--surface-inverse); color: var(--text-on-color); pointer-events: none; }
+.health-tip.is-left { transform: translateX(calc(-100% + 12px)); }
+.health-tip time { color: var(--text-on-inverse); font-weight: 600; }
+.health-tip-head, .health-tip-row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.health-tip-head { padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid rgb(255 255 255 / .16); }
+.health-tip-head > span { color: var(--text-on-inverse); }
+.health-tip-row > b { margin-left: auto; padding-left: 16px; font-weight: 600; }
 .chart-highlight rect { fill: var(--text-primary); fill-opacity: .06; stroke: var(--text-secondary); stroke-dasharray: 3 3; stroke-opacity: .7; }
-.strip-icon { position: absolute; left: -22px; top: -3px; color: var(--icon); } /* part of HealthStrip, to the left of the bar */
+.strip-icon { position: absolute; left: -22px; top: -3px; color: var(--icon); cursor: default; } /* part of HealthStrip, to the left of the bar */
 .deploy line { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: .5; }
 .deploy rect { fill-opacity: .8; }
 .deploy rect { fill: var(--marker); }
@@ -493,7 +499,7 @@ table.is-fit td .truncate { display: block; }
 
 .dep-node .dep-node-icon { border-radius: var(--r-sm); } /* 32px tile inside the map cards */
 /* When the chart tooltip is open, the strip label under it stays hidden so it never covers the tooltip. */
-.chart:has(.chart-tip) .health-tip { display: none; }
+.chart:has(.health-tip) .chart-tip { display: none; } /* on the health strip, its own tooltip wins */
 
 /* Folded Infrastructure Overview: title on the left, the three chart names on the right, on one line. */
 .resources-overview.is-folded { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 16px; }
@@ -514,3 +520,4 @@ table.is-fit td .truncate { display: block; }
 #transactions .legend:not(.is-vertical) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
 #transactions .legend:not(.is-vertical)::-webkit-scrollbar { display: none; }
 .grid:has(> .metric-tile) { gap: 8px; } /* rows of metric tiles sit 8px apart */
+.timeline-track > .health-strip .health-tip { bottom: auto; top: calc(100% + 8px); } /* the Policy row is near the top of the timeline: open below */
