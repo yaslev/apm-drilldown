@@ -1,68 +1,72 @@
 /* Made-up error data, shaped like the Coralogix API Errors view (two error groups, their operations,
    spans with application, duration and message). Counts are scaled to this page's incident and span
    times sit in its 07:00–07:15 range. No customer data. */
-import { errorBars, successBars, totalErrors } from './service'
+import { errorBars, successBars } from './service'
 
 export type Operation = { name: string; method?: 'Get'; weight: number; color: string }
-export type SpanRow = { time: string; operation: string; method?: 'Get'; application: string; duration: string; message: string; traceId: string }
+/** One occurrence. `time` is the clock time (HH:MM:SS.mmm) on RANGE_DATE; show it with `stamp`. */
+export type SpanRow = { time: string; operation: string; method?: 'Get'; application: string; pod: string; duration: string; message: string; traceId: string }
 export type ErrorGroup = {
   name: string; title: string; share: number; p95: string; first: string; last: string
   operations: Operation[]; spans: SpanRow[]
 }
 
-const MAINT = 'ERR max number of clients reached'
-const CANCELED = 'operation error SQS: ReceiveMessage, context deadline exceeded'
+/** The service's six pods (Kubernetes, production). */
+export const PODS = ['k2x7p', 'm8q4z', 'r5t9w', 'v3n6c', 'x7h2j', 'z4b8f'].map(s => `orders-api-6f9c7d8b4-${s}`)
+export const MAXCLIENTS = 'ERR max number of clients reached'
+const TIMEOUT = 'timeout acquiring Redis connection after 2000ms'
+const HEALTHZ = 'readiness probe failed: redis unreachable'
+const FALLBACK = 'fallback query to catalog-db timed out'
+const EMPTY = 'empty response from cache layer'
 // A made-up but stable trace ID per occurrence, so the same occurrence shows the same ID in the logs.
 const traceOf = (time: string, operation: string) => { let h = 2166136261; for (const c of time + operation) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(16).padStart(8, '0') + ((h >>> 0) ^ 0x5bd1e995).toString(16).padStart(8, '0') }
-const span = (time: string, operation: string, duration: string, message = '', application = 'orders-api', method?: 'Get'): SpanRow => ({ time: `12/17/2026 ${time}`, operation, method, application, duration, message, traceId: traceOf(time, operation) })
+const span = (time: string, operation: string, duration: string, message: string, pod: number, method?: 'Get'): SpanRow =>
+  ({ time, operation, method, application: 'orders-api', pod: PODS[pod], duration, message, traceId: traceOf(time, operation) })
 
 export const errorGroups: ErrorGroup[] = [
   {
-    name: 'Empty Status Code', title: 'empty status code', share: 99 / 104, p95: '9.62s', first: '12/10/2026 13:43', last: '12/17/2026 07:14',
+    // Redis refuses new clients: calls that need the cache come back with no status at all.
+    name: 'Empty Status Code', title: 'empty status code', share: 0.9, p95: '9.62s', first: '07:04:21', last: '07:07:04',
     operations: [
-      { name: 'GET /healthz', weight: 35, color: 'var(--c-red-800)' }, { name: 'SELECT', weight: 30, color: 'var(--c-red-500)' },
-      { name: 'redis.client', weight: 10, color: 'var(--c-red-300)' }, { name: 'SQS.GetQueueAttributes', weight: 7, color: 'var(--c-pink-400)' },
-      { name: 'ping', weight: 6, color: 'var(--c-orange-400)' }, { name: 'WITH', weight: 3, color: 'var(--c-yellow-400)' },
-      { name: 'SET', weight: 3, color: 'var(--c-magenta-300)' }, { name: 'SQS.ReceiveMessage', weight: 2, color: 'var(--c-pink-600)' },
+      { name: 'redis.client', weight: 62, color: 'var(--c-red-500)' }, { name: 'GET /healthz', weight: 18, color: 'var(--c-pink-400)' },
+      { name: 'SELECT', weight: 12, color: 'var(--c-orange-400)' }, { name: 'SET', weight: 5, color: 'var(--c-yellow-400)' },
+      { name: 'ping', weight: 3, color: 'var(--c-magenta-300)' },
     ],
     spans: [
-      span('07:14:12.555', 'GET /healthz', '52µs'), span('07:12:05.695', 'redis.client', '3.28ms', MAINT),
-      span('07:06:53.643', 'GET /healthz', '57µs'), span('07:06:50.632', 'redis.client', '1.04ms', MAINT),
-      span('07:06:47.532', 'SQS.ReceiveMessage', '4.78s', CANCELED), span('07:06:22.919', 'GET /healthz', '60µs'),
-      span('07:06:14.692', 'redis.client', '409µs', MAINT), span('07:05:56.381', 'redis.client', '2.39ms', MAINT),
-      span('07:05:34.419', 'GET /healthz', '61µs'), span('07:05:25.208', 'redis.client', '1.03ms', MAINT),
-      span('07:05:21.658', 'SQS.ReceiveMessage', '2.03s', CANCELED), span('07:05:06.829', 'SQS.ReceiveMessage', '16.28s', CANCELED),
-      span('07:04:52.458', 'GET /healthz', '53µs'), span('07:04:41.556', 'redis.client', '330µs', MAINT),
-      span('07:04:33.321', 'redis.client', '944µs', MAINT), span('07:04:26.256', 'redis.client', '1.1ms', MAINT),
-      span('07:04:19.267', 'GET /healthz', '69µs'),
+      span('07:07:04.218', 'redis.client', '1.12ms', MAXCLIENTS, 4), span('07:06:52.904', 'redis.client', '0.98ms', MAXCLIENTS, 1),
+      span('07:06:41.377', 'GET /healthz', '2.00s', HEALTHZ, 5), span('07:06:30.115', 'SELECT', '9.61s', FALLBACK, 2),
+      span('07:06:18.642', 'redis.client', '1.31ms', MAXCLIENTS, 0), span('07:05:57.380', 'redis.client', '1.04ms', MAXCLIENTS, 3),
+      span('07:05:44.019', 'SELECT', '8.92s', FALLBACK, 5), span('07:05:31.556', 'GET /healthz', '2.00s', HEALTHZ, 1),
+      span('07:05:19.733', 'redis.client', '1.27ms', MAXCLIENTS, 4), span('07:05:03.412', 'redis.client', '1.09ms', MAXCLIENTS, 2),
+      span('07:04:47.290', 'redis.client', '2.00s', TIMEOUT, 0), span('07:04:21.508', 'redis.client', '2.00s', TIMEOUT, 3),
     ],
   },
   {
-    name: '500: Internal Server Error', title: '500: Internal Server Error', share: 5 / 104, p95: '10s', first: '12/10/2026 13:43', last: '12/17/2026 07:06',
+    // Requests whose cache read failed and whose database fallback did not save them.
+    name: '500: Internal Server Error', title: '500: Internal Server Error', share: 0.1, p95: '4.66s', first: '07:04:55', last: '07:06:58',
     operations: [
-      { name: 'GET /api/v2/orders', method: 'Get', weight: 2, color: 'var(--c-red-800)' },
-      { name: 'GET /api/v2/catalog/{store_id}/products/{product_id}/availability', method: 'Get', weight: 1, color: 'var(--c-red-400)' },
-      { name: 'GET /api/v2/carts/{cart_id}/items/{item_id}/pricing', method: 'Get', weight: 1, color: 'var(--c-orange-400)' },
-      { name: 'GET /api/v2/filters/products', method: 'Get', weight: 1, color: 'var(--c-yellow-400)' },
+      { name: 'GET /api/v2/orders', method: 'Get', weight: 70, color: 'var(--c-red-800)' },
+      { name: 'GET /api/v2/catalog', method: 'Get', weight: 30, color: 'var(--c-red-300)' },
     ],
     spans: [
-      span('07:06:41.000', 'GET /api/v2/catalog/{store_id}/products/{product_id}/availability', '37.33s', '', 'storefront-gateway', 'Get'),
-      span('07:06:16.538', 'GET /api/v2/filters/products', '269.07ms', '', 'storefront-gateway', 'Get'),
-      span('07:05:44.968', 'GET /api/v2/orders', '615.18ms', '', 'storefront-gateway', 'Get'),
-      span('07:05:15.526', 'GET /api/v2/carts/{cart_id}/items/{item_id}/pricing', '222.79ms', '', 'storefront-gateway', 'Get'),
-      span('07:05:14.845', 'GET /api/v2/orders', '638.37ms', '', 'storefront-gateway', 'Get'),
-      span('07:04:48.112', 'GET /api/v2/orders', '1.02s', '', 'storefront-gateway', 'Get'),
+      span('07:06:58.660', 'GET /api/v2/catalog', '4.12s', EMPTY, 1, 'Get'), span('07:06:26.081', 'GET /api/v2/orders', '3.87s', EMPTY, 4, 'Get'),
+      span('07:05:48.233', 'GET /api/v2/orders', '4.66s', EMPTY, 0, 'Get'), span('07:05:03.415', 'GET /api/v2/orders', '1.02s', EMPTY, 2, 'Get'),
+      span('07:04:55.947', 'GET /api/v2/catalog', '2.21s', TIMEOUT, 5, 'Get'),
     ],
   },
 ]
 
 /** Errors per minute for a group (one value per Throughput bar). */
-export const perMinute = (g: ErrorGroup) => errorBars.map(v => Math.round(v * 1000 * g.share))
-export const countOf = (g: ErrorGroup) => Math.round(totalErrors * g.share)
+export const perMinute = (g: ErrorGroup): number[] => g === errorGroups[errorGroups.length - 1]
+  ? errorBars.map((v, i) => Math.round(v * 1000) - errorGroups.slice(0, -1).reduce((a, o) => a + perMinute(o)[i], 0))
+  : errorBars.map(v => Math.round(v * 1000 * g.share))
+export const countOf = (g: ErrorGroup) => perMinute(g).reduce((a, b) => a + b, 0)
 /** Errors per minute for each operation of a group. */
 export const perOperation = (g: ErrorGroup) => {
   const all = g.operations.reduce((a, o) => a + o.weight, 0)
-  return g.operations.map(o => ({ ...o, values: perMinute(g).map(v => Math.round(v * o.weight / all)) }))
+  // The biggest operation takes the rounding remainder, so operations add up to the group's count.
+  const parts = g.operations.slice(1).map(o => ({ ...o, values: perMinute(g).map(v => Math.round(v * o.weight / all)) }))
+  return [{ ...g.operations[0], values: perMinute(g).map((v, i) => v - parts.reduce((a, p) => a + p.values[i], 0)) }, ...parts]
 }
 export const findGroup = (name: string) => errorGroups.find(g => g.name === name) ?? errorGroups[0]
 

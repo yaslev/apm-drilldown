@@ -82,7 +82,10 @@ function ServiceDrawer({ timeRange, onClose }: { timeRange: ReactNode; onClose: 
   )
 }
 
+/** Where orders-api runs. prod-eu is the one this page shows (the Tags.account filter below). */
+const ENVIRONMENTS = ['prod-eu', 'prod-us', 'prod-apac', 'staging-eu', 'staging-us', 'qa', 'dev', 'perf', 'canary', 'sandbox'] as const
 function Drilldown({ timeRange, scroller, actions }: { timeRange: ReactNode; scroller: RefObject<HTMLDivElement | null>; actions?: ReactNode }) {
+  const [env, setEnv] = useState<(typeof ENVIRONMENTS)[number]>('prod-eu')
   const [order, setOrder] = useState(all)
   const [hidden, setHidden] = useState(startHidden)
   const [closed, setClosed] = useState(startClosed)
@@ -111,7 +114,7 @@ function Drilldown({ timeRange, scroller, actions }: { timeRange: ReactNode; scr
     <>
       <header className="page-header">
         <div>
-          <div className="row"><ServiceIcon runtime="java" size={22} /><h1>orders-api</h1><span className="divider" /><Title icon={Thermometer}>Health:</Title><HealthTag value="Critical" /><span className="divider" /><Select label="Environments" value="Environments (1/10)" options={['Environments (1/10)']} /></div>
+          <div className="row"><ServiceIcon runtime="java" size={22} /><h1>orders-api</h1><span className="divider" /><Title icon={Thermometer}>Health:</Title><HealthTag value="Critical" /><span className="divider" /><Select label="Environments" value={env} display={`Environments (1/${ENVIRONMENTS.length})`} options={ENVIRONMENTS} onChange={setEnv} /></div>
         </div>
         <div className="row">
           <IconButton icon={Rows2} label="Manage sections" onClick={() => setManaging(true)} />

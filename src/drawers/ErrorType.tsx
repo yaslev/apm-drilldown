@@ -5,7 +5,7 @@ import { DataTable, MetricTile, type Column } from '../components/data'
 import { DrawerHeader, useDrawer, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, MethodTag } from '../components/tags'
-import { ticks } from '../data/shared'
+import { stamp, ticks } from '../data/shared'
 import { windowAxis } from '../data/window'
 import { logsTab } from './OccurrenceLogs'
 import { countIn, findGroup, perOperation, spansIn, type ErrorGroup, type SpanRow } from '../data/errors'
@@ -17,13 +17,11 @@ export const errorTypeTab = (name: string, focus?: Focus): DrawerTab => ({ id: `
 const fmt = (n: number) => n.toLocaleString('en-US')
 const columns = (g: ErrorGroup): Column<SpanRow>[] => [
   { key: 'i', header: '#', width: 36, render: (_, i) => i + 1 },
-  { key: 'time', header: 'Timestamp', width: 160, render: r => r.time },
+  { key: 'time', header: 'Timestamp', width: 170, render: r => <span className="nowrap">{stamp(r.time)}</span> },
   ...(g.operations.some(o => o.method) ? [{ key: 'method', header: 'Method', width: 70, render: (r: SpanRow) => r.method ? <MethodTag method={r.method} /> : '-' }] : []),
   { key: 'op', header: 'Operation', render: r => <strong className="truncate" title={r.operation}>{r.operation}</strong> },
-  { key: 'app', header: 'Application', width: 100, render: r => r.application },
+  { key: 'pod', header: 'Pod', width: 190, render: r => <code className="truncate" title={r.pod}>{r.pod}</code> },
   { key: 'ms', header: 'Duration', align: 'right', width: 80, render: r => r.duration },
-  { key: 'rpc', header: 'Rpc.Service', width: 95, render: () => '-' },
-  { key: 'peer', header: 'Net.Peer.Name', width: 110, render: () => '-' },
   { key: 'msg', header: 'Message', render: r => r.message ? <span className="error-message">{r.message}</span> : '-' },
   { key: 'trace', header: 'Trace ID', width: 140, render: r => <code className="truncate" title={r.traceId}>{r.traceId}</code> },
 ]
@@ -47,12 +45,12 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
       <div className="drawer-body">
         <Panel>
           <Title>Overview</Title>
-          <Grid min={180}><MetricTile name="Count" value={fmt(countIn(group, focus))} /><MetricTile name="P95 latency" value={group.p95} /><MetricTile name="First seen" value={group.first} /><MetricTile name="Last seen" value={focus && spansIn(group, focus)[0] ? spansIn(group, focus)[0].time.slice(0, 16) : group.last} /></Grid>
+          <Grid min={180}><MetricTile name="Count" value={fmt(countIn(group, focus))} /><MetricTile name="P95 latency" value={group.p95} /><MetricTile name="First seen" value={stamp(group.first)} /><MetricTile name="Last seen" value={stamp(group.last)} /></Grid>
         </Panel>
         <Panel>
           <Card header={<><Title>Error by Operations</Title><Select label="Errors shown as" value="Count" options={['Count']} /><Select label="Operations included" value="All" options={['All']} /><span>of {group.operations.length}</span></>}>
             <div className="chart-with-side">
-              <TimeChart label="Errors per minute by operation" type="bar" series={legend.visible} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
+              <TimeChart label="Errors per minute by operation" type="bar" series={legend.visible} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} rollbackAt={axis.rollbackAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
               <Legend title="Operations" vertical items={ops.map(o => ({ ...o, label: `${o.name} · max ${fmt(Math.max(...o.values))}` }))} {...legend} />
             </div>
           </Card>
@@ -60,7 +58,7 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
         <Card flush fill>
           <Toolbar end={<Select variant="field" label="Filter by" value={order} options={['Latest', 'Oldest']} onChange={setOrder} />}><Title>Errors</Title><Count>{fmt(countIn(group, focus))}</Count><SearchInput value={q} onChange={setQ} placeholder="Search" width={300} /></Toolbar>
           <DataTable label="Error spans" columns={columns(group)} rows={rows} rowKey={(r, i) => `${r.time}-${i}`} fit minWidth={860} empty="No errors match your search"
-            onRowClick={r => openTab(logsTab(r, focus))} rowLabel={r => `Open logs for ${r.operation} at ${r.time}`} />
+            onRowClick={r => openTab(logsTab(r, focus))} rowLabel={r => `Open logs for ${r.operation} at ${stamp(r.time)}`} />
         </Card>
       </div>
     </>

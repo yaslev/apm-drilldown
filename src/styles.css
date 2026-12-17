@@ -218,7 +218,7 @@ button.timeline-dot { transition: box-shadow .15s; }
 .timeline-tip-rule.is-critical { background: var(--tag-red-bg); color: var(--c-red-300); }
 .timeline-tip-rule.is-warning { background: var(--tag-yellow-bg); color: var(--c-yellow-400); }
 .timeline-deploy { position: absolute; top: 0; right: 0; pointer-events: none; }
-.timeline-row.is-deploys { height: 32px; }
+.timeline-row.is-deploys { height: 24px; }
 .timeline-deploy-mark { position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); border-radius: 1px; background: var(--marker); cursor: default; transition: box-shadow .15s; }
 .timeline-deploy-mark:hover, .timeline-deploy-mark:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--marker) 25%, transparent); outline: 0; }
 .deploy-guide { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 4 3; }

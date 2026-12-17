@@ -5,110 +5,126 @@ import { DataTable, MetricTile, type Column } from '../components/data'
 import { DrawerHeader, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, QueryChip, Tag, type Tone } from '../components/tags'
-import { clockAt } from '../data/shared'
-import type { SpanRow, Window } from '../data/errors'
+import { DEPLOY_VERSION, RANGE_MINUTES, ROLLBACK_VERSION, clockAt, stamp } from '../data/shared'
+import { MAXCLIENTS, type SpanRow, type Window } from '../data/errors'
 
-/* Last level of the drilldown: the logs around one error occurrence, filtered by its service, operation
-   and the same time window as the levels above. One line is the root cause; the lines before and after
-   it give the context. All made up, and consistent with the occurrence (same time, trace ID, message). */
+/* Last level of the drilldown: one pod's logs around one error occurrence, for the same time window as the
+   levels above plus the minute before it, so what led up to the error is in view. The lines tell the incident:
+   deploy v2.14.0, the Redis pool disabled, connected_clients climbing to the 10,000 limit, Redis refusing new
+   clients, the failed requests, then the rollback to v2.13.2. Lines of this occurrence's trace carry its trace ID. */
 
 type Level = 'ERROR' | 'WARN' | 'INFO'
-type Line = { time: string; level: Level; service: string; logger: string; traceId: string; message: string; root?: boolean }
+type Line = { ms: number; level: Level; logger: string; traceId: string; message: string; root?: boolean }
 const levelTone: Record<Level, Tone> = { ERROR: 'red', WARN: 'orange', INFO: 'blue' }
 
-const ms = (time: string) => { const [, h, m, s] = time.match(/(\d\d):(\d\d):(\d\d\.\d+)/)!; return ((+h * 60 + +m) * 60 + +s) * 1000 }
-const stamp = (t: number) => { const s = t / 1000; const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = (s % 60).toFixed(3).padStart(6, '0'); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${sec}` }
+const msOf = (clock: string) => { const [h, m, s] = clock.split(':'); return ((+h * 60 + +m) * 60 + +s) * 1000 }
+const clockOf = (ms: number) => { const s = ms / 1000; return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${(s % 60).toFixed(3).padStart(6, '0')}` }
+const START = msOf('07:00:00')
+/** Another request's trace ID, made up but stable. */
 const other = (n: number) => ((0x9e3779b1 * (n + 7)) >>> 0).toString(16).padStart(8, '0') + ((0x85ebca6b * (n + 3)) >>> 0).toString(16).padStart(8, '0')
+const NONE = '-'
 
-/** The lines for one occurrence: [offset in ms, level, logger, message, root?]. Another trace's line has a null logger owner. */
-function script(o: SpanRow): [number, Level, string, string, boolean?, boolean?][] {
-  const service = o.application
-  if (o.operation === 'redis.client') return [
-    [-1210, 'INFO', 'http', 'POST /api/v2/orders received (cart_id=c-48213)', false, true],
-    [-420, 'INFO', 'http', 'GET /api/v2/orders/o-77120 received'],
-    [-180, 'INFO', 'redis.client', 'acquiring connection from pool (active=49/50)'],
-    [-41, 'WARN', 'redis.client', 'connection pool at limit (active=50/50, waiting=12)'],
-    [1, 'ERROR', 'redis.client', 'ERR max number of clients reached', true],
-    [2, 'ERROR', service, 'cache read failed for order o-77120: ERR max number of clients reached'],
-    [4, 'WARN', service, 'falling back to catalog-db for order o-77120'],
-    [Math.max(6, parseFloat(o.duration)), 'INFO', 'http', `GET /api/v2/orders/o-77120 completed status=<empty> duration=${o.duration}`],
-    [860, 'INFO', 'http', 'GET /healthz completed status=200 duration=48µs', false, true],
+/** What the pod logs whatever the occurrence: the release, the pool change, Redis filling up, the rollback. */
+const background = (): Line[] => [
+  { ms: msOf('07:04:02.118'), level: 'INFO', logger: 'deploy', traceId: NONE, message: `Deployment ${DEPLOY_VERSION} rolled out to 6/6 pods` },
+  { ms: msOf('07:04:02.940'), level: 'INFO', logger: 'app', traceId: NONE, message: `orders-api ${DEPLOY_VERSION} started in 3.1s` },
+  { ms: msOf('07:04:41.207'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis.client pool disabled, creating new connection per request' },
+  { ms: msOf('07:04:58.630'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis connected_clients=9,412 (limit 10,000)' },
+  { ms: msOf('07:05:00.214'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis connected_clients=10,000 (limit 10,000), new clients rejected' },
+  { ms: msOf('07:05:41.902'), level: 'WARN', logger: 'http', traceId: NONE, message: 'retrying cache reads: 1,240 retries/s, CPU 92%' },
+  { ms: msOf('07:06:33.475'), level: 'ERROR', logger: 'redis.client', traceId: other(1), message: MAXCLIENTS },
+  { ms: msOf('07:07:00.310'), level: 'INFO', logger: 'deploy', traceId: NONE, message: `Rollback to ${ROLLBACK_VERSION} started` },
+  { ms: msOf('07:07:08.951'), level: 'INFO', logger: 'deploy', traceId: NONE, message: `Rollback to ${ROLLBACK_VERSION} complete on 6/6 pods, Redis pool enabled (max 50 connections)` },
+  { ms: msOf('07:07:20.004'), level: 'INFO', logger: 'redis.client', traceId: NONE, message: 'redis connected_clients=312 (limit 10,000)' },
+]
+
+/** The occurrence's own trace: the request, the Redis error that caused it, and how it failed. */
+function trace(o: SpanRow): Line[] {
+  const t = msOf(o.time), id = o.traceId, dur = parseFloat(o.duration) * (o.duration.endsWith('ms') ? 1 : 1000)
+  const line = (dt: number, level: Level, logger: string, message: string, root?: boolean): Line => ({ ms: t + dt, level, logger, traceId: id, message, root })
+  const refused = (dt: number) => line(dt, 'ERROR', 'redis.client', MAXCLIENTS, true)
+  if (o.message.startsWith('timeout')) return [
+    line(-2004, 'INFO', 'http', 'GET /api/v2/orders/o-41872 received'),
+    line(-2001, 'INFO', 'redis.client', 'opening new connection to session-cache:6379'),
+    line(0, 'ERROR', 'redis.client', `${o.message} (connected_clients=8,9${String(t % 100).padStart(2, '0')})`, true),
+    line(2, 'ERROR', 'http', 'GET /api/v2/orders/o-41872 failed: empty response from cache layer'),
   ]
-  if (o.operation === 'SQS.ReceiveMessage') return [
-    [-2600, 'INFO', 'sqs.consumer', 'polling queue order-events (max_messages=10, wait=20s)'],
-    [-1900, 'INFO', 'http', 'POST /api/v2/checkout received', false, true],
-    [-800, 'WARN', 'sqs.consumer', 'ReceiveMessage still waiting after 1.8s (queue=order-events)'],
-    [1, 'ERROR', 'sqs.consumer', o.message, true],
-    [3, 'WARN', service, 'order-events consumer restarting in 500ms'],
-    [504, 'INFO', 'sqs.consumer', 'polling queue order-events (max_messages=10, wait=20s)'],
+  if (o.operation === 'redis.client') return [
+    line(-58, 'INFO', 'http', 'GET /api/v2/orders/o-77120 received'),
+    line(-2, 'INFO', 'redis.client', 'opening new connection to session-cache:6379'),
+    refused(0),
+    line(3, 'ERROR', 'http', 'GET /api/v2/orders failed: empty response from cache layer'),
+    line(4, 'INFO', 'http', `GET /api/v2/orders/o-77120 completed status=<empty> duration=${o.duration}`),
   ]
   if (o.operation === 'GET /healthz') return [
-    [-950, 'INFO', 'http', 'GET /api/v2/catalog received', false, true],
-    [-12, 'INFO', 'health', 'running dependency checks (redis, catalog-db, order-events)'],
-    [-3, 'WARN', 'health', 'dependency redis: no response within 2ms'],
-    [1, 'ERROR', 'health', 'health check failed: redis ERR max number of clients reached', true],
-    [2, 'INFO', 'http', 'GET /healthz completed status=<empty>'],
-    [640, 'INFO', 'http', 'GET /api/v2/catalog completed status=200 duration=31ms', false, true],
+    line(-dur, 'INFO', 'health', 'readiness probe: checking redis, catalog-db'),
+    refused(-dur + 1),
+    line(0, 'ERROR', 'health', `${o.message} after ${o.duration}`),
   ]
-  // 500s on the storefront: the gateway logs the upstream failure that caused them.
+  if (o.operation === 'SELECT') return [
+    line(-dur - 3, 'INFO', 'http', 'GET /api/v2/catalog/s-12/products received'),
+    refused(-dur - 1),
+    line(-dur, 'WARN', 'cache', 'cache unavailable, falling back to catalog-db'),
+    line(0, 'ERROR', 'db', `${o.message} after ${o.duration}`),
+  ]
+  // 500s: the cache read was refused and the fallback did not save the request.
   return [
-    [-300, 'INFO', 'http', `${o.operation} received`],
-    [-120, 'INFO', 'proxy', 'forwarding to orders-api (attempt 1/2)'],
-    [-60, 'WARN', 'proxy', 'orders-api responded 503, retrying (attempt 2/2)'],
-    [1, 'ERROR', 'proxy', 'upstream orders-api failed: ERR max number of clients reached (redis.client)', true],
-    [2, 'ERROR', 'http', `${o.operation} completed status=500 duration=${o.duration}`],
-    [700, 'INFO', 'http', 'GET /healthz completed status=200 duration=51µs', false, true],
+    line(-dur, 'INFO', 'http', `${o.operation} received`),
+    refused(-dur + 2),
+    line(-2, 'ERROR', 'http', `${o.operation} failed: ${o.message}`),
+    line(0, 'INFO', 'http', `${o.operation} completed status=500 duration=${o.duration}`),
   ]
 }
 
-function linesOf(o: SpanRow): Line[] {
-  const t0 = ms(o.time)
-  return script(o).map(([dt, level, logger, message, root, foreign], i) => ({
-    time: stamp(t0 + dt), level, logger, message, root,
-    service: logger === 'proxy' || o.application !== 'orders-api' ? o.application : 'orders-api',
-    traceId: foreign ? other(i + t0) : o.traceId,
-  }))
+/** The minute before the window and the window itself, in ms since midnight. */
+const range = (focus?: Window) => {
+  const from = focus ? Math.max(0, focus.from * RANGE_MINUTES - 1) : 0, to = focus ? focus.to * RANGE_MINUTES : RANGE_MINUTES
+  return { from: START + from * 60000, to: START + to * 60000, label: `${clockAt(from / RANGE_MINUTES)} – ${clockAt(to / RANGE_MINUTES)}` }
 }
 
-const columns: Column<Line>[] = [
-  { key: 't', header: 'Timestamp', width: 110, render: l => <span className="nowrap">{l.time}</span> },
+const columns = (pod: string): Column<Line>[] => [
+  { key: 't', header: 'Timestamp', width: 180, render: l => <span className="nowrap">{stamp(clockOf(l.ms))}</span> },
   { key: 'lvl', header: 'Level', width: 84, render: l => <Tag tone={levelTone[l.level]}>{l.level}</Tag> },
-  { key: 'svc', header: 'Service', width: 130, render: l => l.service },
-  { key: 'log', header: 'Logger', width: 110, render: l => <code>{l.logger}</code> },
+  { key: 'pod', header: 'Pod', width: 210, render: () => <code className="truncate" title={pod}>{pod}</code> },
+  { key: 'log', header: 'Logger', width: 120, render: l => <code>{l.logger}</code> },
   { key: 'trace', header: 'Trace ID', width: 140, render: l => <code className="truncate" title={l.traceId}>{l.traceId}</code> },
   { key: 'msg', header: 'Message', render: l => <span className={l.root ? 'log-root' : undefined}>{l.root && <Tag tone="red">Root cause</Tag>}{l.message}</span> },
 ]
 
 function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?: Window & { label?: string } }) {
   const [onlyTrace, setOnlyTrace] = useState(false), [q, setQ] = useState('')
-  const lines = linesOf(o)
+  const r = range(focus)
+  const lines = [...background(), ...trace(o)].filter(l => l.ms >= r.from && l.ms < r.to).sort((a, b) => a.ms - b.ms)
   const root = lines.find(l => l.root)!
   const shown = lines.filter(l => (!onlyTrace || l.traceId === o.traceId) && `${l.logger} ${l.message}`.toLowerCase().includes(q.trim().toLowerCase()))
-  const window = focus ? (focus.label ?? `${clockAt(focus.from)} – ${clockAt(focus.to)}`) : 'Last 15 minutes'
+  const window = focus?.label ?? `${clockAt(0)} – ${clockAt(1)}`
   return (
     <>
-      <DrawerHeader title={`Logs · ${o.operation}`} chips={<Tag tone={root.level === 'ERROR' ? 'red' : 'orange'}>{window}</Tag>} />
+      <DrawerHeader title={`Logs · ${o.operation}`} chips={<Tag tone="red">{window}</Tag>} />
       <div className="drawer-body">
-        {/* The query this view runs: same service, operation and window as the occurrence. */}
+        {/* The query this view runs: the occurrence's service and pod, its window and the minute before it. Lines of its trace are marked on the left. */}
         <div className="wrap">
           <QueryChip parts={[{ text: 'service', kind: 'key' }, { text: '=', kind: 'op' }, { text: o.application, kind: 'value' }]} />
-          <QueryChip parts={[{ text: 'operation', kind: 'key' }, { text: '=', kind: 'op' }, { text: o.operation, kind: 'value' }]} />
-          <QueryChip parts={[{ text: 'time', kind: 'key' }, { text: 'in', kind: 'op' }, { text: window, kind: 'value' }]} />
+          <QueryChip parts={[{ text: 'pod', kind: 'key' }, { text: '=', kind: 'op' }, { text: o.pod, kind: 'value' }]} />
+          <QueryChip parts={[{ text: 'time', kind: 'key' }, { text: 'in', kind: 'op' }, { text: r.label, kind: 'value' }]} />
         </div>
         <Panel>
           <Title>Occurrence</Title>
-          <Grid min={180}><MetricTile name="Time" value={o.time.slice(11)} /><MetricTile name="Duration" value={o.duration} /><MetricTile name="Application" value={o.application} /><MetricTile name="Trace ID" value={o.traceId} /></Grid>
+          <Grid min={180}><MetricTile name="Time" value={stamp(o.time)} /><MetricTile name="Duration" value={o.duration} /><MetricTile name="Pod" value={o.pod} /><MetricTile name="Trace ID" value={o.traceId} /></Grid>
         </Panel>
         <div className="log-callout" role="note">
           <CircleAlert size={16} aria-hidden />
-          <span><strong>Root cause</strong> {root.message}<span className="log-callout-meta">{root.logger} · {root.time} · trace {root.traceId}</span></span>
+          <span><strong>Root cause</strong> {root.message}
+            <span className="log-callout-meta">{root.logger} · {stamp(clockOf(root.ms))} · trace {root.traceId}</span>
+            <span className="log-callout-meta">{DEPLOY_VERSION} (07:04:00) opens a new Redis connection per request instead of reusing the pool. Redis reached its 10,000 client limit at 07:05:00 and refused new clients until the rollback to {ROLLBACK_VERSION} at 07:07:00.</span>
+          </span>
         </div>
         <Card flush fill>
           <Toolbar end={<label className="checkbox-row"><input type="checkbox" checked={onlyTrace} onChange={e => setOnlyTrace(e.target.checked)} />Only this trace</label>}>
             <Title>Logs</Title><Count>{shown.length}</Count><SearchInput value={q} onChange={setQ} placeholder="Search logs" width={260} />
           </Toolbar>
-          <DataTable label="Logs around the occurrence" columns={columns} rows={shown} rowKey={(l, i) => `${l.time}-${i}`} fit minWidth={860}
-            accent={l => l.root ? 'var(--status-critical)' : undefined} empty="No log lines match your search" />
+          <DataTable label="Logs around the occurrence" columns={columns(o.pod)} rows={shown} rowKey={(l, i) => `${l.ms}-${i}`} fit minWidth={1000}
+            accent={l => l.root ? 'var(--status-critical)' : l.traceId === o.traceId ? 'var(--border-strong, var(--text-secondary))' : undefined} empty="No log lines match your search" />
         </Card>
       </div>
     </>
@@ -118,6 +134,6 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
 /** Opened from an occurrence row of an error type, as one more tab in the same drawer. */
 export const logsTab = (occurrence: SpanRow, focus?: Window & { label?: string }): DrawerTab => ({
   id: `logs-${occurrence.traceId}`,
-  title: `Logs · ${occurrence.operation.length > 24 ? `${occurrence.operation.slice(0, 24)}…` : occurrence.operation} ${occurrence.time.slice(11, 19)}`,
+  title: `Logs · ${occurrence.operation.length > 24 ? `${occurrence.operation.slice(0, 24)}…` : occurrence.operation} ${occurrence.time.slice(0, 8)}`,
   body: <OccurrenceLogs occurrence={occurrence} focus={focus} />,
 })

@@ -4,12 +4,23 @@ export const ticks = (o: Record<string, number>) => Object.entries(o).map(([labe
 /** Scales and shifts one hand-drawn line into a family of related lines. */
 export const shift = (v: number[], by: number, scale = 1) => v.map(n => +(n * scale + by).toFixed(2))
 
-/* ---- One story for every chart in the 07:00–07:15 range ----
-   07:04:12 deploy, then 07:04:12–07:05 warning (latency creeps up) and 07:05–07:07 critical (errors, latency, pods down). */
+/* ---- One incident behind every chart, count and log line in the 07:00–07:15 range ----
+   07:04:00 deploy v2.14.0 creates a new Redis client per request instead of reusing the pool.
+   07:04–07:05 Warning: Redis connections climb, P95 latency rises, first errors.
+   07:05–07:07 Critical: Redis hits maxclients (10,000), "ERR max number of clients reached", empty responses and 500s,
+   error rate 10.2% (critical > 5%), P95 about 9.6s, CPU 92% from retries.
+   07:07:00 rollback to v2.13.2: connections drop, error rate back under 1%, healthy again. */
 export const RANGE_MINUTES = 15
 export const RANGE_DATE = 'Dec 17, 2026'
-export const DEPLOY = 4.2 / RANGE_MINUTES
-export const INCIDENTS: { from: number; to: number; level: Exclude<HealthLevel, 'Healthy'> }[] = [{ from: 4.2, to: 5, level: 'Warning' }, { from: 5, to: 7, level: 'Critical' }]  // everything goes wrong only after the deploy at 07:04:12
+export const DEPLOY = 4 / RANGE_MINUTES
+export const ROLLBACK = 7 / RANGE_MINUTES
+export const DEPLOY_VERSION = 'v2.14.0', ROLLBACK_VERSION = 'v2.13.2'
+/** The two releases on every time axis: the bad deploy and the rollback that ended the incident. */
+export const RELEASES = [
+  { at: DEPLOY, kind: 'Deploy' as const, version: DEPLOY_VERSION },
+  { at: ROLLBACK, kind: 'Rollback' as const, version: ROLLBACK_VERSION },
+]
+export const INCIDENTS: { from: number; to: number; level: Exclude<HealthLevel, 'Healthy'> }[] = [{ from: 4, to: 5, level: 'Warning' }, { from: 5, to: 7, level: 'Critical' }]
 export const HEALTH_STRIP: HealthSpan[] = INCIDENTS.map(i => ({ from: i.from / RANGE_MINUTES, to: i.to / RANGE_MINUTES, level: i.level }))
 
 /** Clock time (HH:MM:SS) at a 0–1 position in the range. */
@@ -57,3 +68,7 @@ export function incidentFocus(at: number) {
 
 /** The service's five transactions, made up, used by the Transactions section and the latency policy drawer. */
 export const TRANSACTIONS = ['GET /api/v2/orders', 'POST /api/v2/checkout', 'GET /api/v2/catalog', 'Billing/Process', 'MySQL Find'] as const
+/** Every full timestamp on every screen uses this one format (one timezone, UTC): "Dec 17, 2026 07:05:03". */
+export const stamp = (clock: string) => `${RANGE_DATE} ${clock}`
+/** Latency in seconds, for axes and tooltips: "45ms" under a second, "9.6s" above. */
+export const secs = (v: number) => v < 1 ? `${Math.round(v * 1000)}ms` : `${+v.toFixed(1)}s`

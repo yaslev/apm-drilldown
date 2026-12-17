@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { HorizontalBars, Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Title } from '../components/controls'
 import { Card } from '../components/layout'
-import { DEPLOY, HEALTH_STRIP, TIME, ticks } from '../data/shared'
+import { DEPLOY, ROLLBACK, HEALTH_STRIP, TIME, ticks } from '../data/shared'
 
 const meta: Meta = { title: 'Charts', decorators: [S => <div style={{ maxWidth: 640 }}><S /></div>] }
 export default meta
@@ -13,8 +13,8 @@ const series: Series[] = [{ name: 'P95', color: 'var(--c-cyan-700)', values: bas
 const bars: Series[] = [{ name: 'Error', color: 'var(--c-pink-400)', values: [2.6, .1, .1, 3.9, 4, .1, .1, .1] }, { name: 'Success', color: 'var(--c-blue-400)', values: [1.3, 1.7, 4.4, .4, .5, 3.1, 4.4, 2.4] }]
 const y = ticks({ '0ms': 0, '5ms': 5 })
 
-export const Line: Story = { render: function Render() { const l = useLegend(series); return <Card header={<Title>Latency</Title>}><TimeChart label="Latency" series={l.visible} xTicks={TIME} yTicks={y} yMax={6} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} /><Legend items={series} {...l} onAll={undefined} /></Card> } }
-export const Bar: Story = { render: () => <Card header={<Title>Throughput</Title>}><TimeChart label="Throughput" type="bar" series={bars} xTicks={TIME} yTicks={ticks({ '1k': 1, '3k': 3, '5k': 5 })} yMax={5} deployAt={DEPLOY} /></Card> }
+export const Line: Story = { render: function Render() { const l = useLegend(series); return <Card header={<Title>Latency</Title>}><TimeChart label="Latency" series={l.visible} xTicks={TIME} yTicks={y} yMax={6} deployAt={DEPLOY} rollbackAt={ROLLBACK} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} /><Legend items={series} {...l} onAll={undefined} /></Card> } }
+export const Bar: Story = { render: () => <Card header={<Title>Throughput</Title>}><TimeChart label="Throughput" type="bar" series={bars} xTicks={TIME} yTicks={ticks({ '1k': 1, '3k': 3, '5k': 5 })} yMax={5} deployAt={DEPLOY} rollbackAt={ROLLBACK} /></Card> }
 export const StackedArea: Story = { render: () => <Card header={<Title>Time consuming</Title>}><TimeChart label="Time consuming" type="area" stacked series={series} xTicks={TIME} yTicks={y} yMax={8} /></Card> }
 /** Legend with "Select all"; click an item to hide its series. */
 export const LegendWithSelectAll: Story = { render: function Render() { const l = useLegend(series); return <Legend vertical title="Name" items={series} {...l} /> } }

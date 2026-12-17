@@ -1,25 +1,26 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { CircleAlert, MoreHorizontal } from 'lucide-react'
 import { useWidth } from './charts'
+import { DEPLOY_VERSION, ROLLBACK_VERSION } from '../data/shared'
 import { HealthStrip, type HealthSpan } from './HealthStrip'
 import { useSyncedHover } from './chartSync'
 import { IconButton } from './controls'
 
 export type TimelineEvent = { at: number; level: 'Critical' | 'Warning'; /** The metric's value at this point; the row's value otherwise. */ value?: string }
-export type TimelineRow = { name: string; threshold: string; events: TimelineEvent[]; value?: string; chips?: string[]; rule?: string; onPick?: (e: TimelineEvent) => void }
+export type TimelineRow = { name: string; threshold: string; /** The warning threshold, shown on warning points. */ warn?: string; events: TimelineEvent[]; value?: string; chips?: string[]; rule?: string; onPick?: (e: TimelineEvent) => void }
 export type PolicyCheck = { name: string; value: string; color: string }
-type Props = { times: string[]; policy: HealthSpan[]; checks: PolicyCheck[]; rows: TimelineRow[]; deployAt: number; date: string; timeAt: (at: number) => string }
+type Props = { times: string[]; policy: HealthSpan[]; checks: PolicyCheck[]; rows: TimelineRow[]; deployAt: number; /** The rollback, a second marker on the Deploys row. */ rollbackAt?: number; date: string; timeAt: (at: number) => string }
 
 const color = { Critical: 'var(--status-critical)', Warning: 'var(--status-warning)' }
 type Tip = { x: number; y: number; body: ReactNode }
 
 /** One row per health check, with an event dot at the minute it broke. `at` is a 0–1 position in the time range. */
-export function HealthTimeline({ times, policy, checks, rows, deployAt, date, timeAt }: Props) {
+export function HealthTimeline({ times, policy, checks, rows, deployAt, rollbackAt, date, timeAt }: Props) {
   const [ref, width] = useWidth()
   const root = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useSyncedHover('page')
   const [tip, setTip] = useState<Tip | null>(null)
-  const [deployHover, setDeployHover] = useState(false)
+  const [deployHover, setDeployHover] = useState<number | null>(null)
 
   const place = (x: number, y: number, body: ReactNode) => {
     const r = root.current!.getBoundingClientRect()
@@ -34,7 +35,7 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
     <>
       <time>{date} {timeAt(e.at)}</time>
       <span className="timeline-tip-row"><i className="dot" style={{ background: color[e.level] }} /><strong>{r.name}</strong>{r.chips ? r.chips.map(c => <b key={c}>{c}</b>) : <span>{e.value ?? r.value}</span>}</span>
-      <span className={`timeline-tip-rule is-${e.level.toLowerCase()}`}><CircleAlert size={14} aria-hidden />{e.level}: <em>Threshold{r.rule ? `: ${r.rule}` : ` ${r.threshold}`}</em></span>
+      <span className={`timeline-tip-rule is-${e.level.toLowerCase()}`}><CircleAlert size={14} aria-hidden />{e.level}: <em>Threshold{r.rule ? `: ${r.rule}` : ` ${e.level === 'Warning' && r.warn ? r.warn : r.threshold}`}</em></span>
     </>
   )
   const flip = tip && root.current ? tip.x > root.current.clientWidth / 2 : false
@@ -49,11 +50,12 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
         <div className="timeline-row is-deploys" role="row">
           <strong role="cell">Deploys</strong>
           <div className="timeline-track" role="cell">
-            <span className="timeline-deploy-mark" role="img" tabIndex={0} aria-label={`Deploy, ${timeAt(deployAt)}`} style={{ left: `${deployAt * 100}%` }}
-              onPointerEnter={ev => { const b = ev.currentTarget.getBoundingClientRect(); setDeployHover(true); place(b.left + b.width / 2, b.top + b.height / 2, <><time>{date} {timeAt(deployAt)}</time><span className="timeline-tip-row"><i className="dot is-deploy" /><strong>Deploy</strong></span></>) }}
-              onPointerLeave={() => { setDeployHover(false); setTip(null) }}
-              onFocus={ev => { const b = ev.currentTarget.getBoundingClientRect(); setDeployHover(true); place(b.left + b.width / 2, b.top + b.height / 2, <><time>{date} {timeAt(deployAt)}</time><span className="timeline-tip-row"><i className="dot is-deploy" /><strong>Deploy</strong></span></>) }}
-              onBlur={() => { setDeployHover(false); setTip(null) }} />
+            {[{ at: deployAt, name: `Deploy ${DEPLOY_VERSION}` }, ...(rollbackAt === undefined ? [] : [{ at: rollbackAt, name: `Rollback ${ROLLBACK_VERSION}` }])].map(d => {
+              const show = (el: HTMLElement) => { const b = el.getBoundingClientRect(); setDeployHover(d.at); place(b.left + b.width / 2, b.top + b.height / 2, <><time>{date} {timeAt(d.at)}</time><span className="timeline-tip-row"><i className="dot is-deploy" /><strong>{d.name}</strong></span></>) }
+              return <span key={d.name} className="timeline-deploy-mark" role="img" tabIndex={0} aria-label={`${d.name}, ${timeAt(d.at)}`} style={{ left: `${d.at * 100}%` }}
+                onPointerEnter={ev => show(ev.currentTarget)} onPointerLeave={() => { setDeployHover(null); setTip(null) }}
+                onFocus={ev => show(ev.currentTarget)} onBlur={() => { setDeployHover(null); setTip(null) }} />
+            })}
           </div>
         </div>
         <div className="timeline-row" role="row">
@@ -76,7 +78,7 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
           </div>
         ))}
         {width > 0 && <svg className="timeline-deploy" width={width} height="100%">
-          {deployHover && <line className="deploy-guide" x1={deployAt * width} x2={deployAt * width} y1={52} y2="100%" />}
+          {deployHover !== null && <line className="deploy-guide" x1={deployHover * width} x2={deployHover * width} y1={52} y2="100%" />}
           {position !== null && <line className="crosshair" x1={position * width} x2={position * width} y1={0} y2="100%" />}
         </svg>}
       </div>

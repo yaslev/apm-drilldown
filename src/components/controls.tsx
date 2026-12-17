@@ -22,9 +22,9 @@ export function IconButton({ icon: Icon, label, tone = 'default', size = 16, cla
   )
 }
 
-type SelectProps<T extends string> = { value: T; options: readonly T[]; onChange?: (v: T) => void; label: string; variant?: 'chip' | 'field' }
+type SelectProps<T extends string> = { value: T; options: readonly T[]; onChange?: (v: T) => void; label: string; /** Text on the trigger when it differs from the value, e.g. "Environments (1/10)". */ display?: string; variant?: 'chip' | 'field' }
 /** Dropdown used everywhere: grey chip in chart headers, bordered field in toolbars. */
-export function Select<T extends string>({ value, options, onChange, label, variant = 'chip' }: SelectProps<T>) {
+export function Select<T extends string>({ value, options, onChange, label, display, variant = 'chip' }: SelectProps<T>) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const id = useId()
@@ -47,7 +47,7 @@ export function Select<T extends string>({ value, options, onChange, label, vari
   return (
     <div className="select" ref={root} onKeyDown={move}>
       <button type="button" className={cx('select-trigger', `is-${variant}`)} aria-haspopup="listbox" aria-expanded={open} aria-controls={id} aria-label={`${label}: ${value}`} onClick={() => setOpen(!open)}>
-        {value}<ChevronDown size={14} aria-hidden />
+        {display ?? value}<ChevronDown size={14} aria-hidden />
       </button>
       {open && (
         <div className="menu" role="listbox" id={id} aria-label={label}>

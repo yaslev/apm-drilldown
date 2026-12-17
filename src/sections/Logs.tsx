@@ -5,7 +5,7 @@ import { Button, IconButton, SearchInput, SegmentedControl, Select, Title } from
 import { DataTable, type Column } from '../components/data'
 import { Card } from '../components/layout'
 import { Count, Tag, type Tone } from '../components/tags'
-import { DEPLOY, TIME, ticks, HEALTH_STRIP } from '../data/shared'
+import { DEPLOY, ROLLBACK, TIME, ticks, HEALTH_STRIP } from '../data/shared'
 import './logs.css'
 
 /* Follows the live Coralogix Explore > Logs screen: a query card (Builder / DataPrime / AI Prompt, dataset,
@@ -123,7 +123,7 @@ export function Logs() {
         </Card>}
         <div className="stack">
           <Card header={<Title>Count all grouped by severity (1m)</Title>} actions={!fields && <Button icon={PanelLeftOpen} onClick={() => setFields(true)}>Show fields</Button>}>
-            <TimeChart label="Logs per minute by severity" type="bar" series={legend.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '1K': 1, '2K': 2, '3K': 3, '4K': 4, '5K': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${k(v)} logs`} />
+            <TimeChart label="Logs per minute by severity" type="bar" series={legend.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '1K': 1, '2K': 2, '3K': 3, '4K': 4, '5K': 5 })} yMax={5} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={v => `${k(v)} logs`} />
             <Legend items={series.map(s => ({ ...s, label: `${s.name} ${k(total(s.name as Severity))}` }))} {...legend} onAll={undefined} />
           </Card>
           <Card flush>

@@ -6,7 +6,7 @@ import { DataTable, Pagination, type Column } from '../components/data'
 import { useDrawer } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, QueryChip, Tag, type Tone } from '../components/tags'
-import { DEPLOY, curve } from '../data/shared'
+import { DEPLOY, ROLLBACK, curve } from '../data/shared'
 import { podTab, type Pod } from '../drawers/Pods'
 
 /* Copies the live Coralogix service "Resources" tab: the Kubernetes resources behind the service, grouped by type,
@@ -129,8 +129,8 @@ export function Infrastructure() {
       return <div className="row is-tight">{Object.entries(c).sort(([a], [b]) => ['Running', 'Available', 'Active', 'Pending', 'Failed'].indexOf(a) - ['Running', 'Available', 'Active', 'Pending', 'Failed'].indexOf(b)).map(([s, n]) => <Tag key={s} tone={statusTone(s)}>{n}</Tag>)}</div>
     } },
     { key: 'age', header: 'Age', width: 90, render: r => r.resource?.age },
-    { key: 'cpu', header: 'CPU Trend', width: 120, render: r => r.resource?.trend && <Sparkline label={`${r.resource.name} CPU`} values={cpuTrend(r.index)} max={1} deployAt={DEPLOY} /> },
-    { key: 'memory', header: 'Memory Trend', width: 120, render: r => r.resource?.trend && <Sparkline label={`${r.resource.name} memory`} values={memTrend(r.index)} max={1} deployAt={DEPLOY} /> },
+    { key: 'cpu', header: 'CPU Trend', width: 120, render: r => r.resource?.trend && <Sparkline label={`${r.resource.name} CPU`} values={cpuTrend(r.index)} max={1} deployAt={DEPLOY} rollbackAt={ROLLBACK} /> },
+    { key: 'memory', header: 'Memory Trend', width: 120, render: r => r.resource?.trend && <Sparkline label={`${r.resource.name} memory`} values={memTrend(r.index)} max={1} deployAt={DEPLOY} rollbackAt={ROLLBACK} /> },
     { key: 'cloud', header: 'Cloud', width: 70, render: () => <span className="cloud-aws" aria-label="AWS">aws</span> },
     { key: 'region', header: 'Region', width: 110, render: () => <Tag>us-east-2</Tag> },
   ]

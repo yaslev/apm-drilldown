@@ -7,9 +7,9 @@ import { useDrawer } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { errorTypeTab } from '../drawers/ErrorType'
 import { Count, Tag } from '../components/tags'
-import { ticks } from '../data/shared'
+import { stamp, ticks } from '../data/shared'
 import { windowAxis } from '../data/window'
-import { countIn, errorGroups, errorsIn, perMinute, rateIn, requestsIn, spansIn, type ErrorGroup, type Operation, type Window } from '../data/errors'
+import { countIn, errorGroups, errorsIn, perMinute, rateIn, requestsIn, type ErrorGroup, type Operation, type Window } from '../data/errors'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 const series: Series[] = errorGroups.map((g, i) => ({ name: g.name, color: i ? 'var(--error-2)' : 'var(--error-1)', values: perMinute(g) }))
@@ -28,8 +28,8 @@ const columns = (w?: Window): Column<ErrorGroup>[] => [
   { key: 'i', header: '#', width: 36, render: (_, i) => i + 1 },
   { key: 'msg', header: 'Error message', width: 190, render: g => <span className="error-message nowrap">{g.name}</span> },
   { key: 'ops', header: 'Operations', render: g => { const ops = opCounts(g, w), shown = ops.some(o => o.op.method) ? 2 : 3; return <div className="op-list">{ops.slice(0, shown).map(o => <OperationChip key={o.op.name} {...o} />)}{ops.length > shown && <Tag tone="blue">+{ops.length - shown}</Tag>}</div> } },
-  { key: 'first', header: 'First appearance', width: 130, render: g => g.first },
-  { key: 'last', header: 'Last appearance', width: 130, render: g => { const s = spansIn(g, w)[0]; return s ? s.time.slice(0, 16) : g.last } },
+  { key: 'first', header: 'First appearance', width: 160, render: g => <span className="nowrap">{stamp(g.first)}</span> },
+  { key: 'last', header: 'Last appearance', width: 160, render: g => <span className="nowrap">{stamp(g.last)}</span> },
   { key: 'n', header: 'Occurrences', align: 'right', width: 100, render: g => <strong>{fmt(countIn(g, w))}</strong> },
   { key: 'rate', header: <Title info>Errors %</Title>, align: 'right', width: 90, render: g => `${(countIn(g, w) / requestsIn(w) * 100).toFixed(1)}%` },
 ]
@@ -52,7 +52,7 @@ export function Errors({ focus, fill }: Props) {
       <Panel>
         <Card header={<><Title>Error</Title><Select label="Errors shown as" value="Count" options={['Count']} /><Select label="Errors included" value="All" options={['All']} /><span>of {errorGroups.length}</span></>} actions={<Button variant="ghost" icon={BarChart3}>Metric</Button>}>
           <div className="chart-with-side">
-            <TimeChart label="Errors per minute by error group" type="bar" series={legend.visible} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
+            <TimeChart label="Errors per minute by error group" type="bar" series={legend.visible} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} rollbackAt={axis.rollbackAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
             <Legend title="Error groups" vertical items={shown.map(s => ({ ...s, label: `${s.name} · max ${fmt(max(s))}` }))} {...legend} />
           </div>
         </Card>

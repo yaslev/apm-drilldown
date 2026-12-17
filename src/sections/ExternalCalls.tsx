@@ -6,7 +6,7 @@ import { DataTable, type Column } from '../components/data'
 import { FilterBar } from '../components/FilterBar'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, MethodTag } from '../components/tags'
-import { DEPLOY, HEALTH_STRIP, TIME, align, shift, ticks } from '../data/shared'
+import { DEPLOY, ROLLBACK, HEALTH_STRIP, TIME, align, shift, ticks } from '../data/shared'
 
 const colors = ['green-500', 'cyan-500', 'blue-500', 'purple-600', 'magenta-500', 'pink-400', 'orange-300', 'yellow-400']
 // The Make file shows unfilled template names, cut off, for every series.
@@ -46,13 +46,13 @@ export function ExternalCalls() {
         <Grid min={340} pairs>
           <Card header={<Title info>Time consuming</Title>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><SegmentedControl label="Values shown as" value={unit} onChange={setUnit} segments={[{ value: '%', icon: Percent }, { value: '#', icon: Hash }]} iconOnly /><IconButton icon={Maximize} label="Expand" tone="accent" size={14} /><IconButton icon={MoreVertical} label="Time consuming actions" tone="accent" size={14} /></>}>
             <div className="chart-with-side is-narrow">
-              <TimeChart label="Time consuming by series" type="area" stacked series={c.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} />
+              <TimeChart label="Time consuming by series" type="area" stacked series={c.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} />
               <Legend vertical title="Name" items={consuming} {...c} />
             </div>
           </Card>
           <Card header={<><Title>Latency</Title><Select label="Percentile" value={p} options={['P99', 'P95', 'P75', 'Avg']} onChange={setP} /></>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><IconButton icon={Maximize} label="Expand" tone="accent" size={14} /><IconButton icon={MoreVertical} label="Latency actions" tone="accent" size={14} /></>}>
             <div className="chart-with-side is-narrow">
-              <TimeChart label="External call latency" series={l.visible.map(s => ({ ...s, values: shift(s.values, 0, percentiles[p]) }))} xTicks={TIME} yTicks={ticks({ '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5 })} yMax={7.5} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} />
+              <TimeChart label="External call latency" series={l.visible.map(s => ({ ...s, values: shift(s.values, 0, percentiles[p]) }))} xTicks={TIME} yTicks={ticks({ '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5 })} yMax={7.5} deployAt={DEPLOY} rollbackAt={ROLLBACK} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} />
               <Legend vertical title="Name" items={latency} {...l} />
             </div>
           </Card>
@@ -61,7 +61,7 @@ export function ExternalCalls() {
             <Legend items={[...calls].reverse()} {...x} onAll={undefined} />
           </Card>
           <Card header={<Select label="Metric" value="Errors rate" options={['Errors rate']} />}>
-            <TimeChart label="External call errors rate" type="area" series={errors} xTicks={TIME} health={HEALTH_STRIP} yTicks={y5} yMin={1} yMax={5} deployAt={DEPLOY} />
+            <TimeChart label="External call errors rate" type="area" series={errors} xTicks={TIME} health={HEALTH_STRIP} yTicks={y5} yMin={1} yMax={5} deployAt={DEPLOY} rollbackAt={ROLLBACK} />
             <Legend items={errors} />
           </Card>
         </Grid>

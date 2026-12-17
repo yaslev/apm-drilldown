@@ -1,6 +1,6 @@
-import { siPostgresql, siPython } from 'simple-icons'
+import { siPostgresql, siPython, siRedis } from 'simple-icons'
 
-export type Runtime = 'java' | 'python' | 'postgres'
+export type Runtime = 'java' | 'python' | 'postgres' | 'redis'
 type Art = { viewBox: string; paths: { d: string; fill: string }[]; title: string }
 /* Real logos, as the live Coralogix catalog shows them. Python and PostgreSQL come from simple-icons.
    Java's logo is not in simple-icons, so it comes from Devicon (MIT), java-original.svg, paths unchanged. */
@@ -17,6 +17,7 @@ const art: Record<Runtime, Art> = {
   },
   python: { viewBox: '0 0 24 24', title: 'Python', paths: [{ d: siPython.path, fill: `#${siPython.hex}` }] },
   postgres: { viewBox: '0 0 24 24', title: 'PostgreSQL', paths: [{ d: siPostgresql.path, fill: `#${siPostgresql.hex}` }] },
+  redis: { viewBox: '0 0 24 24', title: 'Redis', paths: [{ d: siRedis.path, fill: `#${siRedis.hex}` }] },
 }
 /** Runtime logo next to a service name. */
 export const ServiceIcon = ({ runtime, size = 16 }: { runtime: Runtime; size?: number }) => (

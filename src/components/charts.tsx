@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSyncedHover } from './chartSync'
 import { HealthStrip, type HealthSpan } from './HealthStrip'
-import { clockAt, describeSpan } from '../data/shared'
+import { DEPLOY_VERSION, ROLLBACK_VERSION, clockAt, describeSpan } from '../data/shared'
 
 export type Series = { name: string; color: string; values: number[]; faint?: boolean; dashed?: boolean; label?: string }
 export type { HealthSpan } from './HealthStrip'
@@ -40,7 +40,7 @@ export const DeployMarker = ({ x, height }: { x: number; height: number }) => (
 type TimeChartProps = {
   label: string; type?: 'line' | 'bar' | 'area'; series: Series[]
   xTicks: Tick[]; yTicks: Tick[]; yMax: number; yMin?: number
-  height?: number; deployAt?: number; health?: HealthSpan[]; format?: (v: number, index: number) => string
+  height?: number; deployAt?: number; /** The rollback that ended the incident, drawn like the deploy. */ rollbackAt?: number; health?: HealthSpan[]; format?: (v: number, index: number) => string
   /** Draws area series on top of each other. */
   stacked?: boolean
   /** Replaces the tooltip rows under the time. */
@@ -59,7 +59,7 @@ type TimeChartProps = {
 /** One plot height for every time chart on every page, so cards side by side line up. */
 export const CHART_HEIGHT = 190
 
-export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = CHART_HEIGHT, deployAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
+export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = CHART_HEIGHT, deployAt, rollbackAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
   const [ref, width] = useWidth()
   const [position, setPosition] = useSyncedHover(categories ? undefined : sync)
   const [hovered, setHovered] = useState(false)
@@ -86,7 +86,11 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
   const gap = xTicks.length > 1 ? (xTicks[1].at - xTicks[0].at) * w : w
   const tickStep = Math.max(1, Math.ceil(62 / gap))
   // The point (or bar) the deploy falls on: hovering it adds the deploy to the tooltip.
-  const deployIndex = deployAt === undefined ? null : bar ? Math.min(n - 1, Math.floor(deployAt * n)) : Math.round(deployAt * (n - 1))
+  const indexAt = (at?: number) => at === undefined ? null : bar ? Math.min(n - 1, Math.floor(at * n)) : Math.round(at * (n - 1))
+  const releases = [
+    { at: deployAt, index: indexAt(deployAt), name: `Deploy ${DEPLOY_VERSION}` },
+    { at: rollbackAt, index: indexAt(rollbackAt), name: `Rollback ${ROLLBACK_VERSION}` },
+  ].filter(r => r.at !== undefined) as { at: number; index: number; name: string }[]
   const heading = hover === null ? null : categories ? categories[hover] : clock(xTicks, position!)
   const named = series.filter(s => !s.faint && s.values[hover ?? 0] !== undefined)
   return (
@@ -116,7 +120,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
             ? categories.map((c, i) => i % Math.ceil(40 / (w / n)) === 0 && <text key={c} x={x(i)} y={height - 5} textAnchor="middle">{c}</text>)
             : xTicks.filter((_, i) => i % tickStep === 0).map(t => <text key={t.label} x={left + t.at * w} y={height - 5} textAnchor={t.at > 0.95 ? 'end' : t.at < 0.05 ? 'start' : 'middle'}>{t.label}</text>)}
           {hover !== null && !categories && <line className="crosshair" x1={left + position! * w} x2={left + position! * w} y1={top} y2={top + h} />}
-          {deployAt !== undefined && <DeployMarker x={left + deployAt * w} height={top + h + strip} />}
+          {releases.map(r => <DeployMarker key={r.name} x={left + r.at * w} height={top + h + strip} />)}
         </svg>
       )}
       {health && width > 0 && <HealthStrip spans={health} onSpan={setStripSpan} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
@@ -124,7 +128,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
         <div className="chart-tip" style={tipLeft > width / 2 ? { right: width - tipLeft + 10 } : { left: tipLeft + 10 }}>
           {heading && <strong>{heading}</strong>}
           {tip ? tip(hover) : named.map((s, i) => <span key={s.name + i}><i style={{ background: s.color }} />{s.name}<b>{format(s.values[hover], hover)}</b></span>)}
-          {deployAt !== undefined && deployIndex === hover && <span className="chart-tip-deploy"><i className="is-deploy" />Deploy<b>{clockAt(deployAt)}</b></span>}
+          {releases.filter(r => r.index === hover).map(r => <span key={r.name} className="chart-tip-deploy"><i className="is-deploy" />{r.name}<b>{clockAt(r.at)}</b></span>)}
         </div>
       )}
     </div>
@@ -167,14 +171,14 @@ export function HorizontalBars({ rows }: { rows: { name: string; value: number; 
 }
 
 /** Small trend line for a table cell, as in the Coralogix resources table: a light area under a line, with the deploy marked. */
-export function Sparkline({ values, max, color = 'var(--series-3)', deployAt, label, width = 100, height = 22 }: { values: number[]; max: number; color?: string; deployAt?: number; label: string; width?: number; height?: number }) {
+export function Sparkline({ values, max, color = 'var(--series-3)', deployAt, rollbackAt, label, width = 100, height = 22 }: { values: number[]; max: number; color?: string; deployAt?: number; rollbackAt?: number; label: string; width?: number; height?: number }) {
   const step = width / (values.length - 1), y = (v: number) => height - 1 - (v / max) * (height - 3)
   const line = values.map((v, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)} ${y(v).toFixed(1)}`).join('')
   return (
     <svg className="sparkline" width={width} height={height} role="img" aria-label={label}>
       <path d={`${line}L${width} ${height}L0 ${height}Z`} fill={color} fillOpacity={0.12} />
       <path d={line} fill="none" stroke={color} strokeWidth={1} />
-      {deployAt !== undefined && <line className="sparkline-deploy" x1={deployAt * width} x2={deployAt * width} y1={0} y2={height} />}
+      {[deployAt, rollbackAt].map((at, i) => at !== undefined && <line key={i} className="sparkline-deploy" x1={at * width} x2={at * width} y1={0} y2={height} />)}
     </svg>
   )
 }

@@ -6,29 +6,28 @@ import { DataTable, type Column } from '../components/data'
 import { DrawerHeader, Stat, useDrawer, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Toolbar } from '../components/layout'
 import { Count, MethodTag, Tag } from '../components/tags'
-import { DEPLOY, TIME, shift, ticks, HEALTH_STRIP } from '../data/shared'
+import { DEPLOY, ROLLBACK, TIME, ticks, HEALTH_STRIP, curve, secs } from '../data/shared'
 
-const POLICY = 'Health Policy · Average Latency Above 450us'
-type Tx = { name: string; method?: 'Post'; p95: string; errors: number; rate: string; spent: string; color: string }
-// Values and colours from the Make file's latency drawer; names are this service's made-up transactions.
+const POLICY = 'Health Policy · P95 Latency Above 5s'
+type Tx = { name: string; method?: 'Post' | 'Get'; p95: string; errors: number; rate: string; spent: string; color: string; total: string }
+// The service's transactions in the incident: the ones that read through Redis (orders, catalog) break the 5s policy.
 const txs: Tx[] = [
-  { name: 'POST /api/v2/checkout', method: 'Post', p95: '450µs', errors: 2, rate: '2%', spent: '922ms', color: 'var(--c-red-400)' },
-  { name: 'POST /api/v2/orders/{order_id}/pay', method: 'Post', p95: '423µs', errors: 0, rate: '0%', spent: '423ms', color: 'var(--c-cyan-500)' },
-  { name: 'GET /api/v2/orders', p95: '154ms', errors: 0, rate: '0%', spent: '154ms', color: 'var(--c-cyan-400)' },
-  { name: 'Billing/Process', p95: '100µs', errors: 0, rate: '0%', spent: '877ms', color: 'var(--c-cyan-700)' },
-  { name: 'GET /api/v2/catalog', p95: '50µs', errors: 12, rate: '12%', spent: '798ms', color: 'var(--c-grey-500)' },
+  { name: 'GET /api/v2/orders', method: 'Get', p95: '9.6s', total: '25.1K', errors: 778, rate: '3.1%', spent: '8.4h', color: 'var(--c-red-400)' },
+  { name: 'GET /api/v2/catalog', method: 'Get', p95: '7.8s', total: '9.1K', errors: 218, rate: '2.4%', spent: '2.3h', color: 'var(--c-orange-400)' },
+  { name: 'POST /api/v2/checkout', method: 'Post', p95: '3.1s', total: '11.3K', errors: 45, rate: '0.4%', spent: '1.3h', color: 'var(--c-cyan-500)' },
+  { name: 'Billing/Process', p95: '600ms', total: '4.8K', errors: 0, rate: '0%', spent: '5m', color: 'var(--c-cyan-700)' },
+  { name: 'MySQL Find', p95: '400ms', total: '3.3K', errors: 0, rate: '0%', spent: '2.1m', color: 'var(--c-grey-500)' },
 ]
-const flat = [150, 152, 154, 155, 153, 152, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142]
 const lines: Series[] = txs.map((t, i) => ({
   name: t.name, color: t.color,
-  values: i === 0 ? [100, 102, 104, 103, 101, 98, 450, 120, 118, 116, 114, 112, 110, 108, 106, 104] : shift(flat, 20 + i * 12),
+  values: curve({ base: [0.006, 0.0046, 0.0098, 0.0074, 0.0039][i], peak: [9.6, 7.8, 3.1, 0.6, 0.4][i], seed: i + 2, noise: 0.05, digits: 3 }),
 }))
-const threshold: Series = { name: 'Critical', color: 'var(--status-critical)', dashed: true, values: flat.map(() => 450) }
+const threshold: Series = { name: 'Critical', color: 'var(--status-critical)', dashed: true, values: lines[0].values.map(() => 5) }
 const columns: Column<Tx>[] = [
   { key: 'name', header: 'Name', width: 300, render: r => <span className="truncate" title={r.name}>{r.name}</span> },
   { key: 'method', header: 'Method', width: 90, render: r => r.method ? <MethodTag method={r.method} /> : 'N/A' },
   { key: 'p95', header: 'P95', width: 80, render: r => <span className="nowrap">{r.p95}</span> },
-  { key: 'total', header: 'Total transactions', align: 'right', width: 130, render: () => '460' },
+  { key: 'total', header: 'Total transactions', align: 'right', width: 130, render: r => r.total },
   { key: 'errors', header: 'Total errors', align: 'right', width: 100, render: r => r.errors },
   { key: 'rate', header: 'Errors rate', align: 'right', width: 100, render: r => r.rate },
   { key: 'spent', header: 'Total time spent', align: 'right', width: 120, render: r => r.spent },
@@ -50,7 +49,7 @@ function Policy({ onPick }: { onPick: (t: Tx) => void }) {
       <DrawerHeader title={POLICY} />
       <div className="drawer-body">
         <Card header={<Title>Transactions</Title>} actions={<Select label="Transactions shown" value={top} options={['Top 5', 'Top 3']} onChange={setTop} />}>
-          <TimeChart label="Latency by transaction" series={[threshold, ...shown]} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '225µs': 225, '450µs': 450 })} yMax={480} deployAt={DEPLOY} format={v => `${v} µs`} />
+          <TimeChart label="Latency by transaction" series={[threshold, ...shown]} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '5s': 5, '10s': 10 })} yMax={11} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={secs} />
           <Legend items={lines.slice(0, top === 'Top 5' ? 5 : 3).map(s => ({ ...s, label: s.name.length > 52 ? `${s.name.slice(0, 52)}…` : s.name }))} {...legend} />
         </Card>
         <Card flush>
@@ -104,11 +103,11 @@ function Segment({ tx }: { tx: Tx }) {
         {/* The two charts sit next to each other, and stack when the drawer is narrow. */}
         <Grid min={420} pairs>
         <Card header={<Title info>Transaction latency</Title>}>
-          <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} deployAt={DEPLOY} format={v => `${v}k`} />
+          <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={v => `${v}k`} />
           <Legend items={[...latency].reverse()} />
         </Card>
         <Card header={<Title info>Error rate</Title>} actions={<><Select label="Segments shown" value="All" options={['All']} /><span>of 10</span></>}>
-          <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={40} yMax={100} deployAt={DEPLOY} format={v => `${v.toFixed(1)}%`} />
+          <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={40} yMax={100} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={v => `${v.toFixed(1)}%`} />
           <Legend items={segLines} {...l} onAll={undefined} />
         </Card>
         </Grid>

@@ -1,3 +1,4 @@
+import { errorRate } from '../data/service'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, Settings2 } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
@@ -6,7 +7,7 @@ import { DataTable, MetricTile, Pagination, type Column } from '../components/da
 import { Card, Grid, Section, Toolbar } from '../components/layout'
 import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
 import { Count, HealthTag } from '../components/tags'
-import { DEPLOY, TIME, ticks, HEALTH_STRIP } from '../data/shared'
+import { DEPLOY, ROLLBACK, TIME, ticks, HEALTH_STRIP } from '../data/shared'
 import type { Health } from '../data/types'
 
 /**
@@ -20,13 +21,17 @@ export type Service = { name: string; runtime: Runtime; env: 'production' | 'sta
 const names: [string, Runtime][] = [
   ['orders-api', 'java'], ['payments-api', 'java'], ['catalog-db', 'postgres'], ['product-search', 'python'], ['checkout-api', 'java'], ['stock-sync', 'python'],
   ['suggestions-svc', 'python'], ['notify-svc', 'python'], ['login-gateway', 'java'], ['basket-svc', 'java'], ['delivery-svc', 'python'], ['pricing-svc', 'java'],
-  ['promo-svc', 'java'], ['mailer-svc', 'python'], ['storefront-web', 'java'], ['session-cache', 'postgres'], ['events-consumer', 'java'], ['customer-profile', 'python'],
+  ['promo-svc', 'java'], ['mailer-svc', 'python'], ['storefront-web', 'java'], ['session-cache', 'redis'], ['events-consumer', 'java'], ['customer-profile', 'python'],
   ['purchase-history', 'python'], ['risk-check', 'java'], ['media-resizer', 'python'],
 ]
-const healthOf = (i: number): Health => i === 0 ? 'Critical' : [3, 5, 7, 11, 15].includes(i) ? 'Critical' : [9, 13, 18].includes(i) ? 'Warning' : i === 20 ? 'Unavailable' : 'Healthy'
+// One incident: orders-api (0) and the Redis it exhausted, session-cache (15), are Critical; the services that call
+// orders-api, basket-svc (9) and purchase-history (18), are Warning. media-resizer is down for an unrelated reason.
+const healthOf = (i: number): Health => [0, 15].includes(i) ? 'Critical' : [9, 18].includes(i) ? 'Warning' : i === 20 ? 'Unavailable' : 'Healthy'
 export const services: Service[] = names.map(([name, runtime], i) => ({
-  name, runtime, env: i % 4 === 3 ? 'staging' : 'production', health: healthOf(i),
-  rps: +(12.4 + 7.3 * (i ? i - 1 : 4)).toFixed(1), latency: 48 + 23 * (i ? i - 1 : 18), errors: i ? +(((i - 1) * 3.7) % 9).toFixed(1) : 92,
+  name, runtime, env: i % 4 === 3 && i !== 15 ? 'staging' : 'production', health: healthOf(i),
+  // orders-api: 3,600 requests a minute, 10.2% errors (the critical window's rate), about 1s average latency over the range.
+  rps: i ? +(12.4 + 7.3 * (i - 1)).toFixed(1) : 60, latency: i ? 48 + 23 * (i - 1) : 980,
+  errors: i === 0 ? +errorRate : i === 15 ? 8.6 : [9, 18].includes(i) ? [3.4, 2.7][+(i === 18)] : +(((i - 1) * 0.37) % 0.9).toFixed(1),
   trend: Array.from({ length: 12 }, (_, k) => 5 + Math.sin((k + i) * 1.1) * 2 + Math.cos((k * i) / 3)),
 }))
 
@@ -82,7 +87,7 @@ type Facet = { key: 'health' | 'env' | 'runtime'; title: string; options: string
 const facets: Facet[] = [
   { key: 'health', title: 'Health', options: ['Critical', 'Warning', 'Healthy', 'Unavailable'] },
   { key: 'env', title: 'Environment', options: ['production', 'staging'] },
-  { key: 'runtime', title: 'Runtime', options: ['java', 'python', 'postgres'] },
+  { key: 'runtime', title: 'Runtime', options: ['java', 'python', 'postgres', 'redis'] },
 ]
 
 export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
@@ -134,11 +139,11 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
             <Legend items={(['Critical', 'Warning', 'Healthy', 'Unavailable'] as Health[]).map(h => ({ name: h, color: healthColor[h], label: `${h} ${rows.filter(s => s.health === h).length}` }))} />
           </Card>
           <Card header={<Title info>Errors</Title>}>
-            <TimeChart label="Errors across services" type="bar" series={errorBars} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '2.5K': 2.5, '5K': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${v}K`} sync="services" />
+            <TimeChart label="Errors across services" type="bar" series={errorBars} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '2.5K': 2.5, '5K': 5 })} yMax={5} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={v => `${v}K`} sync="services" />
             <Legend items={errorBars} />
           </Card>
           <Card header={<Title info>Latency</Title>}>
-            <TimeChart label="Latency across services" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '250ms': 250, '500ms': 500 })} yMax={500} deployAt={DEPLOY} format={v => `${v}ms`} sync="services" />
+            <TimeChart label="Latency across services" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '250ms': 250, '500ms': 500 })} yMax={500} deployAt={DEPLOY} rollbackAt={ROLLBACK} format={v => `${v}ms`} sync="services" />
             <Legend items={latency} {...l} onAll={undefined} />
           </Card>
         </Grid></div>
