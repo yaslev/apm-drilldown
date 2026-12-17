@@ -30,6 +30,7 @@ export const services: Service[] = names.map(([name, runtime], i) => ({
   trend: Array.from({ length: 12 }, (_, k) => 5 + Math.sin((k + i) * 1.1) * 2 + Math.cos((k * i) / 3)),
 }))
 
+const chipTone: Record<Health, 'red' | 'orange' | 'green' | 'grey'> = { Critical: 'red', Warning: 'orange', Healthy: 'green', Unavailable: 'grey' }
 const healthRank: Health[] = ['Critical', 'Warning', 'Healthy', 'Unavailable']
 const healthColor: Record<Health, string> = { Critical: 'var(--status-critical)', Warning: 'var(--status-warning)', Healthy: 'var(--status-ok)', Unavailable: 'var(--c-grey-500)' }
 
@@ -120,10 +121,12 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
             <div className="health-filter" role="group" aria-label="Filter by health">
               {healthRank.map(h => {
                 const n = services.filter(s => s.health === h && !off.has(`env:${s.env}`) && !off.has(`runtime:${s.runtime}`) && s.name.toLowerCase().includes(q.trim().toLowerCase())).length
-                return <button key={h} type="button" aria-pressed={!off.has(`health:${h}`)} onClick={() => toggle(`health:${h}`)}><i style={{ background: healthColor[h] }} aria-hidden />{h}<b>{n}</b></button>
+                return <button key={h} type="button" className={`tag tag-${chipTone[h]}`} aria-pressed={!off.has(`health:${h}`)} onClick={() => toggle(`health:${h}`)}>{h} ({n})</button>
               })}
             </div>
           </Toolbar>
+          {/* Table search, as in the Coralogix catalog; it is the same search as the one on the left. */}
+          <div className="table-search"><SearchInput value={q} onChange={setQ} placeholder="Search" width={360} /></div>
           <DataTable label="Services" columns={columns} rows={rows} rowKey={s => s.name} minWidth={900}
             onRowClick={onOpen} rowLabel={s => `Open ${s.name}`} empty="No services match these filters" />
         </Card>

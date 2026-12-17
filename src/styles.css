@@ -478,11 +478,8 @@ table.is-fit td .truncate { display: block; }
 .gate-input:focus { outline: none; border-color: var(--border-interactive); }
 .gate-error { color: var(--tag-red-text); }
 
-/* Services toolbar: health filter chips, synced with the Health checkboxes */
-.health-filter { display: inline-flex; gap: 4px; margin-left: 8px; }
-.health-filter button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-card); color: var(--text-secondary); font-weight: 600; }
-.health-filter button i { width: 8px; height: 8px; border-radius: 2px; }
-.health-filter button b { font-weight: 600; color: var(--text-primary); }
-.health-filter button[aria-pressed=true] { border-color: var(--border-strong); color: var(--text-primary); }
-.health-filter button[aria-pressed=false] { opacity: .55; }
-.health-filter button[aria-pressed=false] i { background: var(--status-none) !important; }
+/* Services toolbar: health filter as coloured status tags in one bordered group (Coralogix catalog), synced with the Health checkboxes */
+.health-filter { display: inline-flex; gap: 2px; margin-left: 8px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
+.health-filter button.tag { height: 24px; border: 0; cursor: pointer; }
+.health-filter button.tag[aria-pressed=false] { background: transparent; color: var(--text-disabled, var(--text-secondary)); text-decoration: line-through; }
+.table-search { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); }
