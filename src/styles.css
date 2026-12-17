@@ -479,10 +479,9 @@ table.is-fit td .truncate { display: block; }
 .gate-error { color: var(--tag-red-text); }
 
 /* Services toolbar: health filter as coloured status tags in one bordered group (Coralogix catalog), synced with the Health checkboxes */
-.health-filter { display: inline-flex; gap: 4px; margin-left: 8px; }
+.health-filter { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
 .health-filter button.tag { height: 20px; padding: 0 6px; border: 0; border-radius: var(--r-sm); cursor: pointer; }
 .health-filter button.tag[aria-pressed=false] { background: transparent; color: var(--text-disabled, var(--text-secondary)); text-decoration: line-through; }
-.table-search { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); }
 
 /* Services page: 8px cards, as measured on the live Coralogix chart cards. The table card clips, so its toolbar gets 8px top corners. */
 .services .card { border-radius: var(--r-lg); }

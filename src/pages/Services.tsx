@@ -117,6 +117,8 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
         </Grid></div>
         <Card flush>
           <Toolbar end={<><Button icon={Download}>Export</Button><Button icon={Settings2}>Manage columns</Button></>}><Title>Services</Title><Count>{rows.length}</Count>
+            {/* Table search in the title bar; the same search as the one on the left. */}
+            <SearchInput value={q} onChange={setQ} placeholder="Search" width={240} />
             {/* Health filter chips: the same filter as the Health checkboxes on the left, kept in sync. Counts ignore the health filter itself. */}
             <div className="health-filter" role="group" aria-label="Filter by health">
               {healthRank.map(h => {
@@ -125,8 +127,7 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
               })}
             </div>
           </Toolbar>
-          {/* Table search, as in the Coralogix catalog; it is the same search as the one on the left. */}
-          <div className="table-search"><SearchInput value={q} onChange={setQ} placeholder="Search" width={360} /></div>
+
           <DataTable label="Services" columns={columns} rows={rows} rowKey={s => s.name} minWidth={900}
             onRowClick={onOpen} rowLabel={s => `Open ${s.name}`} empty="No services match these filters" />
         </Card>
