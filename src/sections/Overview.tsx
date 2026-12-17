@@ -32,8 +32,8 @@ const podsTip = (i: number) => {
 const apdex: Series[] = [{ name: 'Apdex', color: 'var(--series-3)', values: curve({ base: 0.93, peak: 0.28, seed: 5, noise: 0.03 }).map(v => Math.min(v, 1)) }]
 const apdexAvg = (apdex[0].values.reduce((a, b) => a + b, 0) / apdex[0].values.length).toFixed(2)
 const checks = [
-  ['Incidents', '5', '1 or more P1 P2'], ['SLO', '5 breached', '1 or more'], ['Apdex', apdexAvg, '< 0.7'], ['Avg. latency', '450µs', '> 400µs'],
-  ['Error rate', `${errorRate} %`, '> 5 %'], ['CPU', '92%', '> 90%'], ['Memory', '85 %', '> 90%'], ['Logs error rate', '4.8%', '> 5%'],
+  ['Incidents', '5', '1 or more P1 P2'], ['SLO', '5 breached', '1 or more'], ['Avg. latency', '450µs', '> 400µs'],
+  ['Error rate', `${errorRate} %`, '> 5 %'], ['CPU', '92%', '> 90%'], ['Memory', '85 %', '> 90%'],
 ]
 
 export function Overview() {
