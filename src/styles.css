@@ -525,3 +525,11 @@ table.is-fit td .truncate { display: block; }
 .chart-health-band { pointer-events: none; fill-opacity: .14; }
 .chart-health-band.is-critical { fill: var(--status-critical); }
 .chart-health-band.is-warning { fill: var(--status-warning); }
+/* The likely cause's evidence: one step per log line, in time order. */
+.log-callout > div { display: flex; flex-direction: column; gap: 4px; color: var(--text-primary); min-width: 0; }
+.log-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.log-steps button { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-card); color: var(--text-primary); cursor: pointer; }
+.log-steps button::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--border-subtle); font-size: 10px; font-weight: 600; }
+.log-steps button:hover, .log-steps button.is-picked { border-color: var(--status-warning); }
+.log-steps time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.log-table { display: contents; }

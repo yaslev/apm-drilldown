@@ -3,9 +3,9 @@ import { Filter, Pencil, RotateCcw } from 'lucide-react'
 import { IconButton, Title } from './controls'
 import { QueryChip } from './tags'
 
-const initial = [['Pod', 'orders-api'], ['Tags.account', 'prod-eu'], ['Subsystem', 'Production']]
-/** The "Filtered by" row above a group of charts. */
-export function FilterBar() {
+const PAGE = [['Pod', 'orders-api'], ['Tags.account', 'prod-eu'], ['Subsystem', 'Production']]
+/** The "Filtered by" row above a group of charts or a log list. `initial`: its filters (the page's by default). */
+export function FilterBar({ initial = PAGE }: { initial?: string[][] }) {
   const [filters, setFilters] = useState(initial)
   return (
     <div className="query-row">
