@@ -30,7 +30,7 @@ const NONE = '-'
 const background = (): Line[] => [
   { ms: msOf('07:04:02.118'), level: 'INFO', logger: 'deploy', traceId: NONE, message: `Deployment ${DEPLOY_VERSION} rolled out to 6/6 pods`, step: `${DEPLOY_VERSION} is deployed` },
   { ms: msOf('07:04:02.940'), level: 'INFO', logger: 'app', traceId: NONE, message: `orders-api ${DEPLOY_VERSION} started in 3.1s` },
-  { ms: msOf('07:04:41.207'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis.client pool disabled, creating new connection per request', step: 'It stops reusing Redis connections' },
+  { ms: msOf('07:04:41.207'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis.client pool disabled, creating new connection per request', step: 'It opens a new connection per request' },
   { ms: msOf('07:04:58.630'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis connected_clients=9,412 (limit 10,000)', step: 'Connections pile up' },
   { ms: msOf('07:05:00.214'), level: 'WARN', logger: 'redis.client', traceId: NONE, message: 'redis connected_clients=10,000 (limit 10,000), new clients rejected', step: 'Redis hits its 10,000 limit' },
   { ms: msOf('07:05:41.902'), level: 'WARN', logger: 'http', traceId: NONE, message: 'retrying cache reads: 1,240 retries/s, CPU 92%' },
@@ -98,7 +98,6 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
   const table = useRef<HTMLDivElement>(null)
   const r = range(focus)
   const lines = [...background(), ...trace(o)].filter(l => l.ms >= r.from && l.ms < r.to).sort((a, b) => a.ms - b.ms)
-  const root = lines.find(l => l.root)!
   const shown = lines.filter(l => (!onlyTrace || l.traceId === o.traceId) && `${l.logger} ${l.message}`.toLowerCase().includes(q.trim().toLowerCase()))
   // The evidence for the likely cause, in time order: the lines that show the change, its effect, this request failing, and the fix.
   const steps = lines.filter(l => l.step || l.root).map(l => ({ line: l, text: l.root ? 'This request is refused' : l.step! }))
@@ -121,8 +120,8 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
         <div className="log-callout" role="note">
           <CircleAlert size={16} aria-hidden />
           <div>
-            <strong>Likely cause: {DEPLOY_VERSION} disabled the Redis connection pool</strong>
-            <span className="log-callout-meta">This request failed with "{root.message}". The logs show why, step by step. Click a step to see its line.</span>
+            <strong>Likely cause: release {DEPLOY_VERSION} opens a new Redis connection for every request</strong>
+            <span className="log-callout-meta">Instead of reusing a few connections, every request added one more, until Redis reached its limit of 10,000 and refused new ones. That is why this request failed. Each step below is a log line; click one to see it.</span>
             <ol className="log-steps">
               {steps.map(({ line: l, text }) => (
                 <li key={l.ms}><button type="button" className={l.ms === picked ? 'is-picked' : undefined} onClick={() => show(l)}>
