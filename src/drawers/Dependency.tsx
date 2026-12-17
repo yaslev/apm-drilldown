@@ -54,7 +54,7 @@ function DatabaseDrawer({ name }: { name: string }) {
           <Grid min={320} pairs>
             <Card header={<Title info>Time consuming</Title>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><SegmentedControl label="Values shown as" value={unit} onChange={setUnit} segments={[{ value: '%', icon: Percent }, { value: '#', icon: Hash }]} iconOnly /><IconButton icon={Maximize} label="Expand" size={14} /><IconButton icon={MoreVertical} label="Time consuming actions" size={14} /></>}>
               <div className="chart-with-side is-narrow">
-                <TimeChart label="Time consuming by database" type="area" stacked series={c.visible} xTicks={TIME} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} sync="db" />
+                <TimeChart label="Time consuming by database" type="area" stacked series={c.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} sync="db" />
                 <Legend vertical title="Databases" items={consuming} {...c} />
               </div>
             </Card>

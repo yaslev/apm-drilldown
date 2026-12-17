@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Thermometer } from 'lucide-react'
 import { useSyncedHover } from './chartSync'
 import { HealthStrip, type HealthSpan } from './HealthStrip'
 import { clockAt, describeSpan } from '../data/shared'
@@ -107,7 +106,6 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
             return <path key={s.name} d={`${path(tops[k])}${floor.map((v, i) => `L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).reverse().join('')}Z`} fill={s.color} opacity={stacked ? 0.4 : 0.25} />
           })}
           {!bar && series.map((s, i) => <path key={s.name + i} d={path(tops[i])} fill="none" stroke={s.color} strokeWidth={s.faint ? 1.25 : 1.75} opacity={s.faint ? 0.4 : 1} strokeDasharray={s.dashed ? '4 4' : undefined} strokeLinejoin="round" />)}
-          {health && <Thermometer x={left - 22} y={top + h + 11} size={14} className="strip-icon" />}
           {categories
             ? categories.map((c, i) => i % Math.ceil(40 / (w / n)) === 0 && <text key={c} x={x(i)} y={height - 5} textAnchor="middle">{c}</text>)
             : xTicks.filter((_, i) => i % tickStep === 0).map(t => <text key={t.label} x={left + t.at * w} y={height - 5} textAnchor={t.at > 0.95 ? 'end' : t.at < 0.05 ? 'start' : 'middle'}>{t.label}</text>)}
@@ -115,7 +113,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
           {deployAt !== undefined && <DeployMarker x={left + deployAt * w} height={top + h + strip} />}
         </svg>
       )}
-      {health && width > 0 && <HealthStrip spans={health} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
+      {health && width > 0 && <HealthStrip icon spans={health} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
       {hovered && hover !== null && named.length > 0 && (
         <div className="chart-tip" style={tipLeft > width / 2 ? { right: width - tipLeft + 10 } : { left: tipLeft + 10 }}>
           {heading && <strong>{heading}</strong>}

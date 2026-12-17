@@ -46,7 +46,7 @@ export function ExternalCalls() {
         <Grid min={340} pairs>
           <Card header={<Title info>Time consuming</Title>} actions={<><Select label="Series shown" value="All" options={['All']} /><strong>of 10</strong><SegmentedControl label="Values shown as" value={unit} onChange={setUnit} segments={[{ value: '%', icon: Percent }, { value: '#', icon: Hash }]} iconOnly /><IconButton icon={Maximize} label="Expand" tone="accent" size={14} /><IconButton icon={MoreVertical} label="Time consuming actions" tone="accent" size={14} /></>}>
             <div className="chart-with-side is-narrow">
-              <TimeChart label="Time consuming by series" type="area" stacked series={c.visible} xTicks={TIME} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} />
+              <TimeChart label="Time consuming by series" type="area" stacked series={c.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={[...y5, { at: 6, label: 'y6' }]} yMax={6} deployAt={DEPLOY} format={(v, i) => unit === '%' ? share(v, i) : v.toFixed(1)} />
               <Legend vertical title="Name" items={consuming} {...c} />
             </div>
           </Card>
@@ -61,7 +61,7 @@ export function ExternalCalls() {
             <Legend items={[...calls].reverse()} {...x} onAll={undefined} />
           </Card>
           <Card header={<Select label="Metric" value="Errors rate" options={['Errors rate']} />}>
-            <TimeChart label="External call errors rate" type="area" series={errors} xTicks={TIME} yTicks={y5} yMin={1} yMax={5} deployAt={DEPLOY} />
+            <TimeChart label="External call errors rate" type="area" series={errors} xTicks={TIME} health={HEALTH_STRIP} yTicks={y5} yMin={1} yMax={5} deployAt={DEPLOY} />
             <Legend items={errors} />
           </Card>
         </Grid>

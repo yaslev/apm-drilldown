@@ -1,7 +1,7 @@
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Title } from '../components/controls'
 import { Card, Grid } from '../components/layout'
-import { DEPLOY, TIME, curve, ticks } from '../data/shared'
+import { DEPLOY, TIME, curve, ticks, HEALTH_STRIP } from '../data/shared'
 
 /* JVM runtime of the service's pods on the same 07:00–07:15 story as the rest of the page: after the
    07:04:12 deploy, heap climbs to its limit, GC pauses get long and CPU spikes, then they recover by 07:08.
@@ -35,7 +35,7 @@ function RuntimeChart({ c }: { c: typeof CHARTS[number] }) {
   const legend = useLegend(c.series)
   return (
     <Card header={<span title={c.info}><Title info>{c.name}</Title></span>}>
-      <TimeChart label={c.name} series={legend.visible} xTicks={TIME} yTicks={c.y} yMax={c.max} deployAt={DEPLOY} format={c.format} />
+      <TimeChart label={c.name} series={legend.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={c.y} yMax={c.max} deployAt={DEPLOY} format={c.format} />
       <Legend items={c.series.filter(s => !s.faint)} {...legend} onAll={undefined} />
     </Card>
   )

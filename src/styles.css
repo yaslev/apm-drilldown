@@ -164,7 +164,7 @@ td.empty, p.empty { padding: 32px 12px; text-align: center; color: var(--text-se
 /* Hover label: which stretch is under the pointer. Same look as the chart tooltips. */
 .health-tip { position: absolute; z-index: 6; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--r-lg); background: var(--surface-inverse); color: var(--text-on-color); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .chart-highlight rect { fill: var(--text-primary); fill-opacity: .06; stroke: var(--text-secondary); stroke-dasharray: 3 3; stroke-opacity: .7; }
-.strip-icon { color: var(--icon); }
+.strip-icon { position: absolute; left: -22px; top: -3px; color: var(--icon); } /* part of HealthStrip, to the left of the bar */
 .deploy line { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: .5; }
 .deploy rect { fill-opacity: .8; }
 .deploy rect { fill: var(--marker); }

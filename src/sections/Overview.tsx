@@ -50,11 +50,11 @@ export function Overview() {
         <FilterBar />
         <Grid min={340} pairs>
           <Card header={<Select label="Metric" value={metric} options={['Throughput', 'Errors only']} onChange={setMetric} />}>
-            <TimeChart label="Throughput over time" type="bar" series={t.visible.filter(s => metric === 'Throughput' || s.name === 'Error')} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4, '5k': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${v}K`} canPick={i => errorBars[i] > 0.2} onPick={i => open(errorsTab(incidentFocus((i + 0.5) / 15)))} />
+            <TimeChart label="Throughput over time" type="bar" series={t.visible.filter(s => metric === 'Throughput' || s.name === 'Error')} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4, '5k': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${v}K`} canPick={i => errorBars[i] > 0.2} onPick={i => open(errorsTab(incidentFocus((i + 0.5) / 15)))} />
             <Legend items={[...throughput].reverse()} {...t} onAll={undefined} />
           </Card>
           <Card header={<Title icon={Server}>Running pods</Title>}>
-            <TimeChart label="Running pods over time" series={pods} xTicks={TIME} yTicks={ticks({ '0': 0, '25': 25 })} yMax={25} deployAt={DEPLOY} tip={podsTip} />
+            <TimeChart label="Running pods over time" series={pods} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '25': 25 })} yMax={25} deployAt={DEPLOY} tip={podsTip} />
           </Card>
           <Card header={<><Title>Apdex by</Title><Select label="Apdex by" value="Service" options={['Service']} /><Count>{apdexAvg}</Count></>}>
             <TimeChart label="Apdex over time" series={apdex} xTicks={TIME} yTicks={ticks({ '0': 0, '1': 1 })} yMax={1} deployAt={DEPLOY} health={HEALTH_STRIP} />

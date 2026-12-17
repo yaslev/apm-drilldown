@@ -6,7 +6,7 @@ import { DataTable, type Column } from '../components/data'
 import { DrawerHeader, Stat, useDrawer, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Toolbar } from '../components/layout'
 import { Count, MethodTag, Tag } from '../components/tags'
-import { DEPLOY, TIME, shift, ticks } from '../data/shared'
+import { DEPLOY, TIME, shift, ticks, HEALTH_STRIP } from '../data/shared'
 
 const POLICY = 'Health Policy · Average Latency Above 450us'
 type Tx = { name: string; method?: 'Post'; p95: string; errors: number; rate: string; spent: string; color: string }
@@ -50,7 +50,7 @@ function Policy({ onPick }: { onPick: (t: Tx) => void }) {
       <DrawerHeader title={POLICY} />
       <div className="drawer-body">
         <Card header={<Title>Transactions</Title>} actions={<Select label="Transactions shown" value={top} options={['Top 5', 'Top 3']} onChange={setTop} />}>
-          <TimeChart label="Latency by transaction" series={[threshold, ...shown]} xTicks={TIME} yTicks={ticks({ '0': 0, '225µs': 225, '450µs': 450 })} yMax={480} deployAt={DEPLOY} format={v => `${v} µs`} />
+          <TimeChart label="Latency by transaction" series={[threshold, ...shown]} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '225µs': 225, '450µs': 450 })} yMax={480} deployAt={DEPLOY} format={v => `${v} µs`} />
           <Legend items={lines.slice(0, top === 'Top 5' ? 5 : 3).map(s => ({ ...s, label: s.name.length > 52 ? `${s.name.slice(0, 52)}…` : s.name }))} {...legend} />
         </Card>
         <Card flush>
@@ -99,13 +99,13 @@ function Segment({ tx }: { tx: Tx }) {
         <Grid min={420} pairs>
         <Card header={<Title info>Transaction latency</Title>}>
           <div className="chart-with-side is-narrow">
-            <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} format={v => `${v}k`} />
+            <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} format={v => `${v}k`} />
             <Legend vertical items={[...latency].reverse()} />
           </div>
         </Card>
         <Card header={<Title info>Error rate</Title>} actions={<><Select label="Segments shown" value="All" options={['All']} /><span>of 10</span></>}>
           <div className="chart-with-side is-narrow">
-            <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={45} yMax={100} format={v => `${v.toFixed(1)}%`} />
+            <TimeChart label="Error rate by segment" series={l.visible} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '50%': 50, '75%': 75, '100%': 100 })} yMin={45} yMax={100} format={v => `${v.toFixed(1)}%`} />
             <Legend vertical title="Segments" items={segLines} {...l} onAll={undefined} />
           </div>
         </Card>
