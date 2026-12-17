@@ -477,3 +477,12 @@ table.is-fit td .truncate { display: block; }
 .gate-input { height: 32px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-card); color: var(--text-primary); font: inherit; }
 .gate-input:focus { outline: none; border-color: var(--border-interactive); }
 .gate-error { color: var(--tag-red-text); }
+
+/* Services toolbar: health filter chips, synced with the Health checkboxes */
+.health-filter { display: inline-flex; gap: 4px; margin-left: 8px; }
+.health-filter button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-card); color: var(--text-secondary); font-weight: 600; }
+.health-filter button i { width: 8px; height: 8px; border-radius: 2px; }
+.health-filter button b { font-weight: 600; color: var(--text-primary); }
+.health-filter button[aria-pressed=true] { border-color: var(--border-strong); color: var(--text-primary); }
+.health-filter button[aria-pressed=false] { opacity: .55; }
+.health-filter button[aria-pressed=false] i { background: var(--status-none) !important; }

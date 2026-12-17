@@ -115,7 +115,15 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
           </Card>
         </Grid></div>
         <Card flush>
-          <Toolbar end={<><Button icon={Download}>Export</Button><Button icon={Settings2}>Manage columns</Button></>}><Title>Services</Title><Count>{rows.length}</Count></Toolbar>
+          <Toolbar end={<><Button icon={Download}>Export</Button><Button icon={Settings2}>Manage columns</Button></>}><Title>Services</Title><Count>{rows.length}</Count>
+            {/* Health filter chips: the same filter as the Health checkboxes on the left, kept in sync. Counts ignore the health filter itself. */}
+            <div className="health-filter" role="group" aria-label="Filter by health">
+              {healthRank.map(h => {
+                const n = services.filter(s => s.health === h && !off.has(`env:${s.env}`) && !off.has(`runtime:${s.runtime}`) && s.name.toLowerCase().includes(q.trim().toLowerCase())).length
+                return <button key={h} type="button" aria-pressed={!off.has(`health:${h}`)} onClick={() => toggle(`health:${h}`)}><i style={{ background: healthColor[h] }} aria-hidden />{h}<b>{n}</b></button>
+              })}
+            </div>
+          </Toolbar>
           <DataTable label="Services" columns={columns} rows={rows} rowKey={s => s.name} minWidth={900}
             onRowClick={onOpen} rowLabel={s => `Open ${s.name}`} empty="No services match these filters" />
         </Card>
