@@ -493,3 +493,4 @@ table.is-fit td .truncate { display: block; }
   .services main > .card.is-flush { flex: 1; min-height: 240px; }
   .services main > .card.is-flush > .table-wrap { flex: 1; min-height: 0; overflow: auto; }
 }
+.services main > .card .toolbar .search { margin-left: 8px; } /* 16px from the count, not 8 */
