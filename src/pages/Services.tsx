@@ -2,8 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, Settings2 } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Button, SearchInput, Title } from '../components/controls'
-import { DataTable, Pagination, type Column } from '../components/data'
-import { Stat } from '../components/Drawer'
+import { DataTable, MetricTile, Pagination, type Column } from '../components/data'
 import { Card, Grid, Section, Toolbar } from '../components/layout'
 import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
 import { Count, HealthTag } from '../components/tags'
@@ -72,6 +71,7 @@ function HealthMap({ rows, onPick }: { rows: Service[]; onPick: (s: Service) => 
 }
 
 const errorBars: Series[] = [{ name: 'Errors', color: 'var(--error-1)', values: [2.1, 3.4, 2.6, 4.2, 1.8, 3.1, 3.6, 2.4, 2.9, 3.8, 2.2, 3.3, 4.5, 2.7, 3.2] }]
+const avgOf = (l: Series) => Math.round(l.values.reduce((a, b) => a + b, 0) / l.values.length)
 const latency: Series[] = [
   { name: 'P99', color: 'var(--series-4)', values: [410, 430, 455, 440, 420, 445, 470, 450, 430, 425, 440, 435] },
   { name: 'P95', color: 'var(--series-3)', values: [300, 320, 310, 290, 305, 330, 320, 300, 295, 315, 325, 310] },
@@ -123,9 +123,10 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
       <main>
         {/* Collapsible "Overview", as on live: the summary charts fold away and the table gets the room. */}
         <Section id="services-overview" title="Overview" pinned removable={false} summary={<>
-          {(['Critical', 'Warning', 'Healthy', 'Unavailable'] as Health[]).map(h => <span key={h} className="stat"><i className="dot" style={{ background: healthColor[h] }} aria-hidden /><span>{h}</span><Count>{rows.filter(s => s.health === h).length}</Count></span>)}
-          <Stat name="Errors"><Count>{`${errorBars[0].values.reduce((a, b) => a + b, 0).toFixed(1)}K`}</Count></Stat>
-          {latency.map(l => <Stat key={l.name} name={l.name}><Count>{`${Math.round(l.values.reduce((a, b) => a + b, 0) / l.values.length)}ms`}</Count></Stat>)}
+          {/* Folded: one tile per card, like the health tiles in the service drawer. */}
+          <MetricTile name="Health" dot={healthColor.Critical} value={`${rows.filter(s => s.health === 'Critical').length} critical`} threshold={`of ${rows.length} services`} />
+          <MetricTile name="Errors" dot="var(--error-1)" value={`${errorBars[0].values.reduce((a, b) => a + b, 0).toFixed(1)}K`} />
+          <MetricTile name="Latency" dot="var(--series-3)" value={`P95 ${avgOf(latency[1])}ms`} />
         </>} controls={{ open: overviewOpen, first: true, last: true, onToggle: () => setOverviewOpen(!overviewOpen), onMove: () => {}, onRemove: () => {} }}>
         <div className="summary-charts"><Grid min={280}>
           <Card header={<Title info>Services health</Title>}>

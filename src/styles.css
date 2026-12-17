@@ -45,8 +45,7 @@ svg { flex: none; }
 .section-header h2 { font-size: 14px; line-height: 21px; font-weight: 600; }
 .section-header h2 button { display: flex; align-items: center; gap: 8px; }
 .section-header .title { font-weight: 600; }
-.section-summary { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-left: 24px; }
-.section-summary .stat + .stat { margin-left: 0; }
+.section-summary { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 0 8px 0 24px; min-width: 0; }
 .section-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-top: 1px solid var(--border-subtle); }
 .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface-page); border-radius: var(--r-md); }
 .card { display: flex; flex-direction: column; overflow: clip; }
@@ -126,6 +125,7 @@ svg { flex: none; }
 /* Data */
 .metric-tile { display: flex; align-items: center; gap: 16px; height: 32px; padding: 0 4px 0 8px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); white-space: nowrap; min-width: 0; }
 .metric-tile.is-total { justify-content: space-between; padding: 0 8px; }
+.metric-tile > .dot { margin-right: -8px; } /* 8px from the dot to its name; 16px between the other parts */
 .metric-tile .threshold { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
 .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; }
 .dot.is-large { vertical-align: middle; display: inline-block; width: 16px; height: 16px; }
