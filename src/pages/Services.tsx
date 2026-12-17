@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, Settings2 } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Button, SearchInput, Title } from '../components/controls'
@@ -31,7 +31,20 @@ export const services: Service[] = names.map(([name, runtime], i) => ({
 }))
 
 const chipTone: Record<Health, 'red' | 'orange' | 'green' | 'grey'> = { Critical: 'red', Warning: 'orange', Healthy: 'green', Unavailable: 'grey' }
-const PAGE = 15
+const ROW = 44, HEAD = 33
+/** How many table rows fit in the element, measured as it resizes. */
+function useRowsThatFit() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [n, setN] = useState(10)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setN(Math.max(3, Math.floor((el.clientHeight - HEAD) / ROW))))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, n] as const
+}
 const healthRank: Health[] = ['Critical', 'Warning', 'Healthy', 'Unavailable']
 const healthColor: Record<Health, string> = { Critical: 'var(--status-critical)', Warning: 'var(--status-warning)', Healthy: 'var(--status-ok)', Unavailable: 'var(--c-grey-500)' }
 
@@ -80,8 +93,10 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
   const toggle = (id: string) => setOff(s => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n })
   // Worst first, same order as the health map: Critical, Warning, Healthy, Unavailable.
   const rows = useMemo(() => services.filter(s => !off.has(`health:${s.health}`) && !off.has(`env:${s.env}`) && !off.has(`runtime:${s.runtime}`) && s.name.toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => healthRank.indexOf(a.health) - healthRank.indexOf(b.health)), [off, q])
-  // 15 rows a page; a filter or search that shrinks the list never leaves you on an empty page.
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE)), current = Math.min(page, pages)
+  // Rows per page = as many as fit in the space under the charts, so the table never leaves an empty gap.
+  // A filter or search that shrinks the list never leaves you on an empty page.
+  const [fill, size] = useRowsThatFit()
+  const pages = Math.max(1, Math.ceil(rows.length / size)), current = Math.min(page, pages)
   const columns: Column<Service>[] = [
     { key: 'name', header: 'Service', width: 220, render: s => <span className="title is-regular"><i className="health-dot" style={{ background: healthColor[s.health] }} aria-hidden /><ServiceIcon runtime={s.runtime} /><strong className="truncate">{s.name}</strong></span> },
     { key: 'env', header: 'Environment', width: 120, render: s => s.env },
@@ -132,9 +147,11 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
             </div>
           </Toolbar>
 
-          <DataTable label="Services" columns={columns} rows={rows.slice((current - 1) * PAGE, current * PAGE)} rowKey={s => s.name} minWidth={900}
-            onRowClick={onOpen} rowLabel={s => `Open ${s.name}`} empty="No services match these filters" />
-          <Pagination text={rows.length ? `${(current - 1) * PAGE + 1}-${Math.min(current * PAGE, rows.length)} of ${rows.length}` : '0 of 0'} page={current} pages={pages} onPage={setPage} />
+          <div className="table-fill" ref={fill}>
+            <DataTable label="Services" columns={columns} rows={rows.slice((current - 1) * size, current * size)} rowKey={s => s.name} minWidth={900}
+              onRowClick={onOpen} rowLabel={s => `Open ${s.name}`} empty="No services match these filters" />
+          </div>
+          <Pagination text={rows.length ? `${(current - 1) * size + 1}-${Math.min(current * size, rows.length)} of ${rows.length}` : '0 of 0'} page={current} pages={pages} onPage={setPage} />
         </Card>
       </main>
     </div>
