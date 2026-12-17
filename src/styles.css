@@ -510,3 +510,6 @@ table.is-fit td .truncate { display: block; }
 .log-callout strong { margin-right: 8px; }
 .log-callout-meta { display: block; margin-top: 4px; color: var(--text-secondary); }
 .checkbox-row { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); cursor: pointer; }
+/* Transactions: legends stay on one line (scroll sideways) so the cards are 274px tall like the other sections. */
+#transactions .legend:not(.is-vertical) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+#transactions .legend:not(.is-vertical)::-webkit-scrollbar { display: none; }
