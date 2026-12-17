@@ -72,3 +72,5 @@ export const TRANSACTIONS = ['GET /api/v2/orders', 'POST /api/v2/checkout', 'GET
 export const stamp = (clock: string) => `${RANGE_DATE} ${clock}`
 /** Latency in seconds, for axes and tooltips: "45ms" under a second, "9.6s" above. */
 export const secs = (v: number) => v < 1 ? `${Math.round(v * 1000)}ms` : `${+v.toFixed(1)}s`
+/** A snapshot's time range in the one timestamp format: "Dec 17, 2026 07:05:00 – 07:07:00". */
+export const rangeOf = (w: { from: number; to: number }) => `${RANGE_DATE} ${clockAt(w.from)} – ${clockAt(w.to)}`

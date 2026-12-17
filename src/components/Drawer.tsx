@@ -118,20 +118,21 @@ export function useDrawerWidth() {
 }
 
 /** Title row of a drawer: title, chips after it, time range on the right, optional second line. */
-export function DrawerHeader({ icon, title, chips, end, children }: { icon?: ReactNode; title: ReactNode; chips?: ReactNode; end?: ReactNode; children?: ReactNode }) {
+/** `range`: the time the drawer covers, e.g. a snapshot window ("Dec 17, 2026 07:05:00 – 07:07:00"); the page's range otherwise. */
+export function DrawerHeader({ icon, title, chips, end, range, children }: { icon?: ReactNode; title: ReactNode; chips?: ReactNode; end?: ReactNode; range?: string; children?: ReactNode }) {
   return (
     <div className="drawer-header">
       <div className="row is-between">
         <div className="row drawer-title">{icon}<h2>{title}</h2>{chips}</div>
-        <div className="row">{end}<TimeRange /></div>
+        <div className="row">{end}<TimeRange label={range} /></div>
       </div>
       {children}
     </div>
   )
 }
 
-export const TimeRange = () => (
-  <div className="time-range"><IconButton icon={ChevronLeft} label="Earlier" /><span className="time-range-label"><Clock size={14} aria-hidden />Last 15 minutes</span><IconButton icon={ChevronRight} label="Later" /></div>
+export const TimeRange = ({ label = 'Last 15 minutes' }: { label?: string }) => (
+  <div className="time-range"><IconButton icon={ChevronLeft} label="Earlier" /><span className="time-range-label"><Clock size={14} aria-hidden />{label}</span><IconButton icon={ChevronRight} label="Later" /></div>
 )
 
 /** A label and its value, as in the drawer header's second line ("Count 204"). */

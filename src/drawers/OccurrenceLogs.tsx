@@ -5,7 +5,7 @@ import { DataTable, MetricTile, type Column } from '../components/data'
 import { DrawerHeader, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, QueryChip, Tag, type Tone } from '../components/tags'
-import { DEPLOY_VERSION, RANGE_MINUTES, ROLLBACK_VERSION, clockAt, stamp } from '../data/shared'
+import { DEPLOY_VERSION, RANGE_DATE, RANGE_MINUTES, ROLLBACK_VERSION, clockAt, stamp } from '../data/shared'
 import { MAXCLIENTS, type SpanRow, type Window } from '../data/errors'
 
 /* Last level of the drilldown: one pod's logs around one error occurrence, for the same time window as the
@@ -100,7 +100,7 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
   const window = focus?.label ?? `${clockAt(0)} – ${clockAt(1)}`
   return (
     <>
-      <DrawerHeader title={`Logs · ${o.operation}`} chips={<Tag tone="red">{window}</Tag>} />
+      <DrawerHeader title={`Logs · ${o.operation}`} range={`${RANGE_DATE} ${r.label}`} chips={<Tag tone="red">{window}</Tag>} />
       <div className="drawer-body">
         {/* The query this view runs: the occurrence's service and pod, its window and the minute before it. Lines of its trace are marked on the left. */}
         <div className="wrap">

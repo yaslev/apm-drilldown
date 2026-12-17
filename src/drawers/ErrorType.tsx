@@ -5,7 +5,7 @@ import { DataTable, MetricTile, type Column } from '../components/data'
 import { DrawerHeader, useDrawer, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, MethodTag } from '../components/tags'
-import { stamp, ticks } from '../data/shared'
+import { rangeOf, stamp, ticks } from '../data/shared'
 import { windowAxis } from '../data/window'
 import { logsTab } from './OccurrenceLogs'
 import { countIn, findGroup, perOperation, spansIn, type ErrorGroup, type SpanRow } from '../data/errors'
@@ -40,7 +40,7 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
     .sort((a, b) => order === 'Latest' ? b.time.localeCompare(a.time) : a.time.localeCompare(b.time))
   return (
     <>
-      <DrawerHeader title={group.title}
+      <DrawerHeader title={group.title} range={focus ? rangeOf(focus) : undefined}
         end={<><span className="field-label">Method:</span><Select variant="field" label="Method" value={method} options={['Select an option', 'GET', 'POST']} onChange={setMethod} /><span className="field-label">Operation:</span><Select variant="field" label="Operation" value={operation} options={['Select an option', ...group.operations.map(o => o.name)]} onChange={setOperation} /></>} />
       <div className="drawer-body">
         <Panel>
