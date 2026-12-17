@@ -4,7 +4,7 @@ import { Legend, Sparkline, useLegend, type Series } from '../components/charts'
 import { Button, IconButton, Select, Title } from '../components/controls'
 import { DataTable, Pagination, type Column } from '../components/data'
 import { useDrawer } from '../components/Drawer'
-import { Card, Grid, Toolbar } from '../components/layout'
+import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, QueryChip, Tag, type Tone } from '../components/tags'
 import { DEPLOY, curve } from '../data/shared'
 import { podTab, type Pod } from '../drawers/Pods'
@@ -107,7 +107,6 @@ export function Infrastructure() {
   const { open } = useDrawer()
   const [openGroups, setOpenGroups] = useState(new Set<string>())
   const [grouped, setGrouped] = useState(true)
-  const [overview, setOverview] = useState(true)
   const toggle = (type: string) => setOpenGroups(s => { const n = new Set(s); if (!n.delete(type)) n.add(type); return n })
   const rows: Row[] = grouped
     ? groups.flatMap(g => [{ id: g.type, group: g, index: 0 }, ...(openGroups.has(g.type) ? g.resources.map((r, i) => ({ id: `${g.type}-${r.name}`, resource: r, index: i })) : [])])
@@ -137,27 +136,15 @@ export function Infrastructure() {
   ]
   return (
     <>
-      <div className="row is-between"><Button variant="ghost" icon={Plus}>Show Dimensions</Button><Button variant="link" icon={ExternalLink}>Go to Infrastructure Explorer</Button></div>
-      {/* The overview sits above the table, in its own card that folds (Yasmin moved it out of the table card). */}
-      <Card flush>
-        <div className={`resources-overview${overview ? '' : ' is-folded'}`}>
-            <button type="button" className="tree" aria-expanded={overview} onClick={() => setOverview(!overview)}>{overview ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}<span className="title is-large">Overview</span></button>
-            {/* Folded, the header keeps the three chart names (as on live Coralogix); clicking one opens the Overview again. */}
-            {!overview && <div className="overview-folded">
-              {([[Activity, 'Health Distribution', true], [Hexagon, 'Health Overview', false], [ChartPie, 'Resource Breakdown', true]] as const).map(([Icon, name, by]) => (
-                <span key={name} className="overview-chip">
-                  <button type="button" className="overview-chip-name" onClick={() => setOverview(true)}><Icon size={14} aria-hidden />{name}</button>
-                  {by && <Select label={`${name} by`} value="Type" options={['Type']} />}
-                </span>
-              ))}
-            </div>}
-            {overview && <Grid min={260}>
-              <Card header={<Title icon={Activity} info>Health Distribution</Title>} actions={<><IconButton icon={Maximize} label="Expand Health Distribution" size={14} /><Select label="Health Distribution by" value="Type" options={['Type']} /></>}><HealthDistribution /></Card>
-              <Card header={<Title icon={Hexagon} info>Health Overview</Title>} actions={<IconButton icon={Maximize} label="Expand Health Overview" size={14} />}><HealthOverview /></Card>
-              <Card header={<Title icon={ChartPie} info>Resource Breakdown</Title>} actions={<><IconButton icon={Maximize} label="Expand Resource Breakdown" size={14} /><Select label="Resource Breakdown by" value="Type" options={['Type']} /></>}><ResourceBreakdown /></Card>
-            </Grid>}
-          </div>
-      </Card>
+      <div className="row is-end"><Button variant="link" icon={ExternalLink}>Go to Infrastructure Explorer</Button></div>
+      {/* The three overview charts sit on the grey panel, like the Errors chart, with no title and no fold (Yasmin removed both, and Show Dimensions). */}
+      <Panel>
+        <Grid min={260}>
+          <Card header={<Title icon={Activity} info>Health Distribution</Title>} actions={<><IconButton icon={Maximize} label="Expand Health Distribution" size={14} /><Select label="Health Distribution by" value="Type" options={['Type']} /></>}><HealthDistribution /></Card>
+          <Card header={<Title icon={Hexagon} info>Health Overview</Title>} actions={<IconButton icon={Maximize} label="Expand Health Overview" size={14} />}><HealthOverview /></Card>
+          <Card header={<Title icon={ChartPie} info>Resource Breakdown</Title>} actions={<><IconButton icon={Maximize} label="Expand Resource Breakdown" size={14} /><Select label="Resource Breakdown by" value="Type" options={['Type']} /></>}><ResourceBreakdown /></Card>
+        </Grid>
+      </Panel>
       <Card flush>
         <Toolbar end={<Button variant="ghost" icon={Columns3}>Columns</Button>}>
           <Title>All</Title><Count>{total}</Count>
