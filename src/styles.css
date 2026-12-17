@@ -479,9 +479,6 @@ table.is-fit td .truncate { display: block; }
 .gate-error { color: var(--tag-red-text); }
 
 /* Services toolbar: health filter as coloured status tags in one bordered group (Coralogix catalog), synced with the Health checkboxes */
-.health-filter { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 4px; margin-left: 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-card); } /* 32px like the search box beside it, 16px from it */
-.health-filter button.tag { height: 20px; padding: 0 6px; border: 0; border-radius: var(--r-sm); cursor: pointer; }
-.health-filter button.tag[aria-pressed=false] { background: transparent; color: var(--text-disabled, var(--text-secondary)); text-decoration: line-through; }
 
 
 /* Services page fits the window: the page doesn't scroll, the table card fills what is left under the charts and only its rows scroll. */

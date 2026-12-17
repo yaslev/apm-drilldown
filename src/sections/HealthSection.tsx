@@ -24,11 +24,11 @@ const checks: PolicyCheck[] = [
   ['OOM kills', '3', green], ['Instance availability', '83%', green], ['Pod restarts', '2', green], ['Failed TCP connections', '4', green], ['Network connectivity', '2 upstreams unavailable', green], ['Network RTT', '212ms', green], ['DNS latency (P95)', '148ms', green], ['DNS server errors', '5', green],
 ].map(([name, value, color]) => ({ name, value, color }))
 const main: TimelineRow[] = [
-  { name: 'SLO', threshold: '≥ breached', events: ev([5.4, 'Critical'], [6.6, 'Critical']), chips: ['5 breached', '2 critical', '5 warning', '2 ok'], rule: '1 or more SLOs in violation' },
   { name: 'Error rate', threshold: '> 5%', events: ev([4.7, 'Warning'], [5.2, 'Critical'], [6.4, 'Critical']), value: `${errorRate} %` },
   { name: 'CPU', threshold: '> 90%', events: ev([5.8, 'Critical']), value: '92%' },
   { name: 'Memory', threshold: '> 90%', events: [] },
   { name: 'Incidents', threshold: 'No active P1/P2', events: ev([4.5, 'Warning'], [5.3, 'Critical']), value: '5' },
+  { name: 'SLO', threshold: '≥ breached', events: ev([5.4, 'Critical'], [6.6, 'Critical']), chips: ['5 breached', '2 critical', '5 warning', '2 ok'], rule: '1 or more SLOs in violation' },
 ]
 // The Make file cuts these descriptions off, so they stay cut off here.
 const more: TimelineRow[] = [
@@ -52,8 +52,8 @@ export function HealthSection() {
     SLO: e => open(errorsTab(incidentFocus(e.at))),
     Incidents: e => open(errorsTab(incidentFocus(e.at))),
   }
-  // Incidents is always the last row, also when See more is open.
-  const rows = (all ? [...main.slice(0, -1), ...more, ...main.slice(-1)] : main).map(r => ({ ...r, onPick: picks[r.name] }))
+  // Incidents and SLO are always the last rows, also when See more is open.
+  const rows = (all ? [...main.slice(0, -2), ...more, ...main.slice(-2)] : main).map(r => ({ ...r, onPick: picks[r.name] }))
   return (
     <>
       <HealthTimeline times={times} policy={policy} checks={checks} rows={rows} deployAt={DEPLOY} date={RANGE_DATE} timeAt={clockAt} />

@@ -3,7 +3,7 @@ import { Download, Settings2 } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Button, SearchInput, Title } from '../components/controls'
 import { DataTable, Pagination, type Column } from '../components/data'
-import { Card, Grid, Toolbar } from '../components/layout'
+import { Card, Grid, Section, Toolbar } from '../components/layout'
 import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
 import { Count, HealthTag } from '../components/tags'
 import { DEPLOY, TIME, ticks, HEALTH_STRIP } from '../data/shared'
@@ -30,7 +30,6 @@ export const services: Service[] = names.map(([name, runtime], i) => ({
   trend: Array.from({ length: 12 }, (_, k) => 5 + Math.sin((k + i) * 1.1) * 2 + Math.cos((k * i) / 3)),
 }))
 
-const chipTone: Record<Health, 'red' | 'orange' | 'green' | 'grey'> = { Critical: 'red', Warning: 'orange', Healthy: 'green', Unavailable: 'grey' }
 const ROW = 44, HEAD = 33
 /** How many table rows fit in the element, measured as it resizes. */
 function useRowsThatFit() {
@@ -87,6 +86,7 @@ const facets: Facet[] = [
 
 export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
   const [q, setQ] = useState('')
+  const [overviewOpen, setOverviewOpen] = useState(true)
   const [off, setOff] = useState(new Set<string>())
   const l = useLegend(latency)
   const [page, setPage] = useState(1)
@@ -120,6 +120,8 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
         ))}
       </aside>
       <main>
+        {/* Collapsible "Overview", as on live: the summary charts fold away and the table gets the room. */}
+        <Section id="services-overview" title="Overview" pinned removable={false} controls={{ open: overviewOpen, first: true, last: true, onToggle: () => setOverviewOpen(!overviewOpen), onMove: () => {}, onRemove: () => {} }}>
         <div className="summary-charts"><Grid min={280}>
           <Card header={<Title info>Services health</Title>}>
             <div className="hex-box"><HealthMap rows={rows} onPick={onOpen} /></div>
@@ -134,17 +136,11 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
             <Legend items={latency} {...l} onAll={undefined} />
           </Card>
         </Grid></div>
+        </Section>
         <Card flush>
           <Toolbar end={<><Button icon={Download}>Export</Button><Button icon={Settings2}>Manage columns</Button></>}><Title>Services</Title><Count>{rows.length}</Count>
             {/* Table search in the title bar; the same search as the one on the left. */}
             <SearchInput value={q} onChange={setQ} placeholder="Search" width={240} />
-            {/* Health filter chips: the same filter as the Health checkboxes on the left, kept in sync. Counts ignore the health filter itself. */}
-            <div className="health-filter" role="group" aria-label="Filter by health">
-              {healthRank.map(h => {
-                const n = services.filter(s => s.health === h && !off.has(`env:${s.env}`) && !off.has(`runtime:${s.runtime}`) && s.name.toLowerCase().includes(q.trim().toLowerCase())).length
-                return <button key={h} type="button" className={`tag tag-${chipTone[h]}`} aria-pressed={!off.has(`health:${h}`)} onClick={() => toggle(`health:${h}`)}>{h} ({n})</button>
-              })}
-            </div>
           </Toolbar>
 
           <div className="table-fill" ref={fill}>
