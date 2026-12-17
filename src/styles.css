@@ -123,9 +123,8 @@ svg { flex: none; }
 .query-builder { display: flex; flex-direction: column; gap: 12px; }
 
 /* Data */
-.metric-tile { display: flex; align-items: center; gap: 16px; height: 32px; padding: 0 4px 0 8px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); white-space: nowrap; min-width: 0; }
+.metric-tile { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); white-space: nowrap; min-width: 0; }
 .metric-tile.is-total { justify-content: space-between; padding: 0 8px; }
-.metric-tile > .dot { margin-right: -8px; } /* 8px from the dot to its name; 16px between the other parts */
 .metric-tile .threshold { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
 .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; }
 .dot.is-large { vertical-align: middle; display: inline-block; width: 16px; height: 16px; }
