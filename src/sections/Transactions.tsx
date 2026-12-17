@@ -47,7 +47,7 @@ export function Transactions() {
           <Legend items={throughput} {...t} />
         </Card>
         <Card header={<><Title>Latency</Title><Select label="Latency rows" value={lt} options={TOP} onChange={setLt} /><Select label="Percentile" value={p} options={['P99', 'P95', 'P75', 'Avg']} onChange={setP} /></>}>
-          <TimeChart label="Latency by transaction" series={lat} xTicks={TIME} yTicks={ticks({ '0ms': 0, '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5 })} yMax={8.2} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} height={190} />
+          <TimeChart label="Latency by transaction" series={lat} xTicks={TIME} yTicks={ticks({ '0ms': 0, '2.5ms': 2.5, '5ms': 5, '7.5ms': 7.5, '10ms': 10 })} yMax={10} deployAt={DEPLOY} health={HEALTH_STRIP} format={v => `${v.toFixed(1)}ms`} height={190} />
           <Legend items={top(lt, latencyBase)} {...l} onAll={undefined} />
         </Card>
         <Card header={<Select label="Metric" value="Error rate" options={['Error rate']} />} actions={<Select label="Error rate rows" value={et} options={TOP} onChange={setEt} />}>
