@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, Boxes, ExternalLink, Plus, Search, Split } from 'lucide-react'
+import { Activity, BarChart3, Boxes, CalendarClock, CodeXml, ExternalLink, List, Logs, PanelsTopLeft, Plus, Search, Split, Workflow } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Button, IconButton, SearchInput, Title } from '../components/controls'
 import { DataTable, ProgressBar, type Column } from '../components/data'
@@ -10,10 +10,10 @@ import { shift, ticks } from '../data/shared'
 
 /** Opened from a CPU dot in the Health timeline. */
 export const podsCpuTab = (): DrawerTab => ({ id: 'pods-cpu', title: '5 pods high CPU', body: <PodsCpu /> })
-const podTab = (pod: Pod): DrawerTab => ({ id: `pod-${pod.name}`, title: pod.name, body: <PodDetails pod={pod} /> })
+export const podTab = (pod: Pod): DrawerTab => ({ id: `pod-${pod.name}`, title: pod.name, body: <PodDetails pod={pod} /> })
 
-type Status = 'Failed' | 'Pending' | 'Running'
-type Pod = { name: string; status: Status; node: string; age: string; restarts: number; cpu: string; memReq: string }
+export type Status = 'Failed' | 'Pending' | 'Running'
+export type Pod = { name: string; status: Status; node: string; age: string; restarts: number; cpu: string; memReq: string }
 const tone: Record<Status, Tone> = { Failed: 'red', Pending: 'orange', Running: 'green' }
 // The pods listed in the Make file's metrics drawer.
 const pods: Pod[] = ([
@@ -65,7 +65,7 @@ function PodsCpu() {
           </Card>
         </Panel>
         <Card flush>
-          <Toolbar end={<div className="query-row"><Title icon={Split}>Grouped by</Title><IconButton icon={Plus} label="Add grouping" size={14} /></div>}><Title>Pods</Title><Count>23</Count></Toolbar>
+          <Toolbar end={<div className="query-row"><Title icon={Split}>Grouped by</Title><IconButton icon={Plus} label="Add grouping" size={14} /></div>}><Title>Pods</Title><Count>21</Count></Toolbar>
           <DataTable label="Pods" columns={columns} rows={pods.filter(p => !match || `${p.name} ${p.node} ${p.status}`.toLowerCase().includes(match))} rowKey={r => r.name} minWidth={1100}
             onRowClick={p => open(podTab(p), { replace: true })} rowLabel={p => `Open pod ${p.name}`} empty="No pods match your search" />
         </Card>
@@ -74,7 +74,7 @@ function PodsCpu() {
   )
 }
 
-const NAV = ['Overview', 'Details', 'Relationships', 'Logs', 'Metrics', 'Traces', 'Events', 'Configuration'].map(title => ({ id: title, title }))
+const NAV = ([['Overview', PanelsTopLeft], ['Details', List], ['Relationships', Boxes], ['Logs', Logs], ['Metrics', Activity], ['Traces', Workflow], ['Events', CalendarClock], ['Configuration', CodeXml]] as const).map(([title, icon]) => ({ id: title, title, icon }))
 const t = [{ at: 0, label: '11:35:00' }, { at: .5, label: '11:40:00' }, { at: 1, label: '11:45:00' }]
 const memory: Series[] = [
   { name: 'Memory usage', color: 'var(--c-blue-500)', values: [100, 102, 99, 100, 101, 102, 100, 99, 100, 101, 100, 102] },

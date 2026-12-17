@@ -1,3 +1,4 @@
+import { ArrowLeftRight, CircleAlert, LayoutGrid, Thermometer } from 'lucide-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { MoreVertical, Server } from 'lucide-react'
@@ -33,8 +34,8 @@ export const Cards: Story = {
 export const TableToolbar: Story = {
   render: function Render() { const [q, setQ] = useState(''); return <Card flush><Toolbar end={<Button variant="link">Manage columns</Button>}><Title>Services</Title><Count>14</Count><SearchInput value={q} onChange={setQ} placeholder="Search" width={240} /></Toolbar><p className="empty">Table goes here</p></Card> },
 }
-const items = ['Service Overview', 'Health', 'Errors', 'Infrastructure', 'Transactions'].map(title => ({ id: title, title }))
-/** 1px left line; the active item is white in dark, black in light. */
+const items = ([['Health', Thermometer], ['Service Overview', LayoutGrid], ['Errors', CircleAlert], ['Infrastructure', Server], ['Transactions', ArrowLeftRight]] as const).map(([title, icon]) => ({ id: title, title, icon }))
+/** As in the Coralogix resource drawer: 16px icon and its own 1px left line on every row; the active row's line is dark. */
 export const SideNavigation: Story = { render: function Render() { const [a, setA] = useState('Health'); return <SideNav items={items} active={a} onSelect={setA} /> } }
 export const Loading: Story = { render: () => <Card><div className="stack"><Skeleton width={128} height={24} /><Skeleton height={96} /><Skeleton /><Skeleton width="75%" /></div></Card> }
 export const ManageSectionsDialog: Story = {

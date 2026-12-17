@@ -29,10 +29,11 @@ svg { flex: none; }
 .time-range { display: flex; align-items: center; gap: 4px; padding: 0 4px; height: 32px; background: var(--surface-headline); border: 1px solid var(--border-subtle); border-radius: var(--r-md); }
 .time-range-label { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; white-space: nowrap; }
 .time-range-label svg { color: var(--icon); }
-.page { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 16px; }
+.page { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 16px; padding: 16px; }
 .page main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.side-nav { position: sticky; top: 108px; align-self: start; display: flex; flex-direction: column; border-left: 1px solid var(--border-subtle); }
-.side-nav button { padding: 8px 4px 8px 8px; margin-left: -1px; border-left: 1px solid transparent; text-align: left; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.side-nav { position: sticky; top: 108px; align-self: start; display: flex; flex-direction: column; padding-top: 16px; }
+.side-nav button { display: flex; align-items: center; gap: 4px; min-height: 34px; padding: 2px 4px 2px 8px; border-left: 1px solid var(--border-subtle); text-align: left; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.side-nav button svg { flex: none; }
 .side-nav button:hover { color: var(--text-primary); }
 .side-nav [aria-current] { color: var(--text-primary); border-color: var(--text-primary); }
 
@@ -153,14 +154,23 @@ td.empty, p.empty { padding: 32px 12px; text-align: center; color: var(--text-se
 .chart text { font-size: 11px; fill: var(--text-secondary); }
 .gridline { stroke: var(--border-subtle); }
 .crosshair { stroke: var(--border-interactive); }
-.strip { fill: var(--border-subtle); }
+/* Health bar (HealthStrip): under charts and in the Policy row. */
+.health-strip { position: relative; height: 8px; }
+.health-strip-track { position: absolute; inset: 0; border-radius: 2px; background: var(--border-subtle); overflow: hidden; }
+.health-strip-track > i { position: absolute; top: 0; bottom: 0; }
+.timeline-track > .health-strip { position: absolute; left: 0; right: 0; top: calc(50% - 4px); }
+.timeline-track > .health-strip .health-strip-track { border-radius: 0; }
+/* Hover label: which stretch is under the pointer. Same look as the chart tooltips. */
+.health-tip { position: absolute; z-index: 6; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--r-lg); background: var(--surface-inverse); color: var(--text-on-color); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.chart-highlight rect { fill: var(--text-primary); fill-opacity: .06; stroke: var(--text-secondary); stroke-dasharray: 3 3; stroke-opacity: .7; }
 .strip-icon { color: var(--icon); }
-.deploy line { stroke: var(--marker); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.deploy line { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: .5; }
+.deploy rect { fill-opacity: .8; }
 .deploy rect { fill: var(--marker); }
 .deploy text { font-size: 11px; font-weight: 600; fill: var(--text-on-color) !important; }
 .chart-tip { position: absolute; top: 24px; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); box-shadow: var(--shadow-tip); pointer-events: none; white-space: nowrap; border-radius: var(--r-md); }
 .chart-tip span { display: flex; align-items: center; gap: 6px; } .chart-tip b { margin-left: auto; padding-left: 12px; }
-.chart-tip i, .legend i { width: 10px; height: 10px; flex: none; border-radius: 2px; }
+.chart-tip i, .legend i { width: 8px; height: 8px; flex: none; border-radius: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-secondary); font-weight: 600; }
 .legend > * { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
 .legend > strong { color: var(--text-primary); }
@@ -186,7 +196,6 @@ td.empty, p.empty { padding: 32px 12px; text-align: center; color: var(--text-se
 .timeline-row.is-head { height: 52px; }
 .is-head .timeline-track { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; padding-bottom: 8px; font-weight: 600; color: var(--text-secondary); overflow: hidden; }
 .is-head .timeline-track span { padding-left: 8px; }
-.timeline-span { position: absolute; top: calc(50% - 4px); height: 8px; }
 .timeline-dot { position: absolute; top: calc(50% - 8px); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; }
 button.timeline-dot { transition: box-shadow .15s; }
 .timeline-dot:hover, .timeline-dot:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent); outline: 0; }
@@ -202,6 +211,11 @@ button.timeline-dot { transition: box-shadow .15s; }
 .timeline-tip-rule.is-critical { background: var(--tag-red-bg); color: var(--c-red-300); }
 .timeline-tip-rule.is-warning { background: var(--tag-yellow-bg); color: var(--c-yellow-400); }
 .timeline-deploy { position: absolute; top: 0; right: 0; pointer-events: none; }
+.timeline-row.is-deploys { height: 32px; }
+.timeline-deploy-mark { position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); border-radius: 1px; background: var(--marker); cursor: default; transition: box-shadow .15s; }
+.timeline-deploy-mark:hover, .timeline-deploy-mark:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--marker) 25%, transparent); outline: 0; }
+.deploy-guide { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 4 3; }
+.dot.is-deploy { background: var(--marker); border-radius: 2px; transform: rotate(45deg); }
 
 /* Dialog */
 .dialog { width: 440px; max-width: calc(100vw - 32px); max-height: min(640px, calc(100vh - 32px)); padding: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--r-lg); background: var(--surface-card); color: var(--text-primary); }
@@ -296,7 +310,7 @@ tr.is-clickable:focus-visible td { background: var(--surface-hover); }
 tr.is-clickable:focus-visible { outline: 2px solid var(--border-interactive); outline-offset: -2px; }
 .link-cell { color: var(--text-link); font-weight: 600; text-align: left; }
 .link-cell:hover { text-decoration: underline; }
-.chart.is-pickable svg rect:not(.strip) { cursor: pointer; }
+.chart.is-pickable { cursor: pointer; }
 @media (max-width: 1000px) { .drawer { width: 100%; } .drawer-split { grid-template-columns: minmax(0, 1fr); } .drawer-split > .side-nav { display: none; } }
 
 @media (max-width: 1000px) {
@@ -346,7 +360,9 @@ tr.is-clickable:focus-visible { outline: 2px solid var(--border-interactive); ou
 .service-drawer.is-wide { width: 100%; }
 .service-drawer .page-header { z-index: 2; }
 .service-drawer .side-nav { top: 101px; }
-.service-drawer ~ .drawer { width: 60%; }
+/* A drawer opened from the drilldown takes 85%, and the drilldown behind it goes full width. */
+.service-drawer:has(~ .drawer) { width: 100% !important; }
+.service-drawer ~ .drawer { width: 85%; }
 .page-tabs { align-items: center; }
 @media (max-width: 1000px) { .service-drawer, .service-drawer ~ .drawer { width: 100%; } }
 .btn-ghost { color: var(--text-secondary); }
@@ -361,3 +377,58 @@ tr.is-clickable:focus-visible { outline: 2px solid var(--border-interactive); ou
 .drawer-resize:focus-visible { outline: 0; }
 .drawer.is-resizing, .service-drawer.is-resizing { transition: none; user-select: none; }
 @media (max-width: 1000px) { .drawer-resize { display: none; } }
+
+/* Tables run to the bottom of a drawer; charts put their legend underneath when the card is narrow. */
+.drawer-body { flex: 1; }
+.drawer-body > .card.is-fill { flex: 1; }
+.card.is-fill > .table-wrap { flex: 1; min-height: 0; }
+.card-body { container-type: inline-size; }
+@container (max-width: 640px) {
+  .chart-with-side, .chart-with-side.is-wide { grid-template-columns: minmax(0, 1fr); }
+  .chart-with-side > .legend.is-vertical { flex-direction: row; flex-wrap: wrap; }
+}
+/* Operations cell: one line, like Coralogix. Chips shrink and cut their name; the +N stays whole. */
+.op-list { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.op-chip { display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 48px; max-width: 220px; padding: 0 6px; height: 22px; border-radius: var(--r-sm); background: var(--query-chip); white-space: nowrap; }
+.op-chip > .tag { flex: none; height: 16px; padding: 0 4px; font-size: 11px; }
+.op-chip > code { min-width: 0; font: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.op-chip > span:last-child { flex: none; color: var(--text-secondary); }
+.op-list > .tag { flex: none; }
+.field-label { color: var(--text-secondary); font-weight: 600; }
+.drawer-header > .row.is-between { flex-wrap: wrap; row-gap: 8px; }
+.drawer-header > .row.is-between > .row { flex-wrap: wrap; }
+td .error-message.nowrap { white-space: nowrap; }
+
+/* A drawer whose table fills it fits the screen: only the table scrolls. */
+.drawer-body:has(> .card.is-fill) { min-height: 0; }
+.drawer-body > .card.is-fill { min-height: 200px; }
+table.is-fit { width: 100%; table-layout: fixed; }
+table.is-fit td { overflow: hidden; text-overflow: ellipsis; }
+table.is-fit td .truncate { display: block; }
+
+/* Infrastructure: the Coralogix service Resources tab */
+.health-dist { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
+.health-dist-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--text-secondary); }
+.health-dist-row > span { text-align: right; }
+.health-dist-bar { display: flex; height: 10px; min-width: 6px; border-radius: 2px; overflow: hidden; }
+.health-dist-bar i.is-critical, .hex-grid .is-critical { background: var(--status-critical); fill: var(--status-critical); }
+.health-dist-bar i.is-healthy, .hex-grid .is-healthy { background: var(--status-ok); fill: var(--status-ok); }
+.health-dist-bar i.is-unmonitored, .hex-grid .is-unmonitored { background: var(--border-strong, var(--text-secondary)); fill: var(--border-strong, var(--text-secondary)); }
+.hex-grid { display: block; width: 100%; max-height: 120px; }
+.hex-grid polygon { stroke: var(--surface-card); stroke-width: 1.5; }
+.hex-grid polygon:hover { opacity: .8; }
+.pie-with-legend { display: flex; align-items: center; gap: 16px; }
+.pie-with-legend .legend { min-width: 0; }
+.chip-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--r-sm); background: var(--chip); }
+.cloud-aws { font-weight: 800; letter-spacing: -.02em; color: var(--text-primary); }
+.tree-child { display: block; padding-left: 40px; }
+.row.is-tight { gap: 4px; flex-wrap: nowrap; }
+.sparkline { display: block; }
+.sparkline-deploy { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 2 2; stroke-opacity: .6; }
+
+.resources-overview { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-card); }
+.resources-overview > .tree { align-self: flex-start; }
+.resources-overview .title.is-large { font-size: 14px; font-weight: 600; }
+
+.chart-tip-deploy { border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding-top: 4px; margin-top: 2px; }
+.chart-tip i.is-deploy { width: 7px; height: 7px; border-radius: 1px; background: var(--marker); transform: rotate(45deg); }

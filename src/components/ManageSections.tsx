@@ -12,7 +12,7 @@ export function ManageSections({ items, hidden, onToggle, onClose }: Props) {
     <dialog ref={ref} className="dialog" aria-labelledby="manage-title" onCancel={e => { e.preventDefault(); onClose() }} onClick={e => e.target === ref.current && onClose()}>
       <div className="dialog-inner">
         <header><h2 id="manage-title"><Title icon={Rows2}>Manage sections</Title></h2><IconButton icon={X} label="Close" onClick={onClose} /></header>
-        <p>Show or hide sections in your dashboard. Health and Service Performance cannot be hidden.</p>
+        <p>Show or hide sections in your dashboard. Health and Service Overview cannot be hidden.</p>
         <div className="dialog-list">
           {items.map(i => <Switch key={i.id} label={i.title} checked={!hidden.has(i.id)} disabled={i.locked} onChange={() => onToggle(i.id)} />)}
         </div>

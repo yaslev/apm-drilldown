@@ -7,7 +7,7 @@ import { DrawerHeader, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { Count } from '../components/tags'
-import { DEPLOY, HEALTH_STRIP, TIME, shift, ticks } from '../data/shared'
+import { DEPLOY, HEALTH_STRIP, TIME, align, curve, shift, ticks } from '../data/shared'
 import { ExternalCalls, calls, consuming } from '../sections/ExternalCalls'
 
 /** Opened from the cassandra and trafficSimulator rows in Dependencies, as in the Make file. */
@@ -16,8 +16,9 @@ export const dependencyTab = (name: string): DrawerTab => name === 'trafficSimul
   : { id: `dep-${name}`, title: name, body: <DatabaseDrawer name={name} /> }
 
 const y5 = ticks({ y1: 1, y2: 2, y3: 3, y4: 4, y5: 5 })
-const ops: Series[] = ['cyan-800', 'cyan-700', 'cyan-500', 'cyan-400'].map((c, i) => ({ name: `Operation ${i + 1}`, color: `var(--c-${c})`, values: shift([3.6, 3.8, 3.9, 4, 4.2, 4.3, 4.3, 4.4, 4.5, 4.6, 4.6, 4.4], -i * .4) }))
-const failures: Series[] = calls.map((s, i) => ({ ...s, color: `var(--c-${['red-800', 'pink-600', 'red-500', 'pink-400', 'magenta-300'][i]})` }))
+const ops: Series[] = ['cyan-800', 'cyan-700', 'cyan-500', 'cyan-400'].map((c, i) => ({ name: `Operation ${i + 1}`, color: `var(--c-${c})`, values: shift(align([3.6, 3.8, 3.9, 4, 4.2, 4.3, 4.3, 4.4, 4.5, 4.6, 4.6, 4.4], 1.55, { cap: 7.2 }), -i * .4) }))
+// Failures stay near zero and pile up in the warning and critical minutes.
+const failures: Series[] = calls.map((s, i) => ({ ...s, color: `var(--c-${['red-800', 'pink-600', 'red-500', 'pink-400', 'magenta-300'][i]})`, values: curve({ base: .02, peak: .9, n: s.values.length, bar: true, seed: i + 2 }) }))
 
 type Row = { op: string; system: 'dynamodb' | 'postgresql'; db: string; table: string; p95: number; delta: string; up?: boolean; ms: number; share: string }
 // The first three rows are the Make file's; the rest repeat its pattern.

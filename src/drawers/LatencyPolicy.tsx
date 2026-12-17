@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { ChevronRight, Columns2, TrendingUp } from 'lucide-react'
+import { Columns2, TrendingUp } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Button, SearchInput, Select, Title } from '../components/controls'
 import { DataTable, type Column } from '../components/data'
-import { DrawerHeader, Stat } from '../components/Drawer'
-import { Card, Toolbar } from '../components/layout'
+import { DrawerHeader, Stat, useDrawer, type DrawerTab } from '../components/Drawer'
+import { Card, Grid, Toolbar } from '../components/layout'
 import { Count, MethodTag, Tag } from '../components/tags'
 import { DEPLOY, TIME, shift, ticks } from '../data/shared'
 
@@ -34,11 +34,12 @@ const columns: Column<Tx>[] = [
   { key: 'spent', header: 'Total time spent', align: 'right', width: 120, render: r => r.spent },
 ]
 
-/** Opened from a P95 Latency dot in the Health timeline. Clicking a transaction opens its segments in the same tab. */
+/** Opened from a P95 Latency dot in the Health timeline. Clicking a transaction opens its segments in a second drawer tab. */
 export function LatencyPolicy() {
-  const [picked, setPicked] = useState<Tx | null>(null)
-  return picked ? <Segment tx={picked} onBack={() => setPicked(null)} /> : <Policy onPick={setPicked} />
+  const { openTab } = useDrawer()
+  return <Policy onPick={tx => openTab(segmentTab(tx))} />
 }
+const segmentTab = (tx: Tx): DrawerTab => ({ id: `segment-${tx.name}`, title: tx.name.length > 40 ? `${tx.name.slice(0, 40)}…` : tx.name, body: <Segment tx={tx} /> })
 
 function Policy({ onPick }: { onPick: (t: Tx) => void }) {
   const [top, setTop] = useState<'Top 5' | 'Top 3'>('Top 5'), [q, setQ] = useState('')
@@ -85,18 +86,17 @@ const latency: Series[] = [
 const segLines: Series[] = ['red-600', 'red-400', 'red-300', 'red-500'].map((c, i) => ({ name: ['[Root] POST/…', 'com.coralogix…', 'grpc.com.coral…', '[[Series Name]]'][i], color: `var(--c-${c})`, values: shift([55, 55.5, 56, 56, 55.5, 55, 55, 55.5, 56, 55.5, 55, 55], -i * 1.2) }))
 
 /** The Make file's "top 5 transaction segment" view. The values are the Make file's, including "Errors rate 18.3ms". */
-function Segment({ tx, onBack }: { tx: Tx; onBack: () => void }) {
+function Segment({ tx }: { tx: Tx }) {
   const [q, setQ] = useState('')
   const l = useLegend(segLines)
   return (
     <>
-      <nav className="crumbs" aria-label="Drawer path">
-        <button type="button" onClick={onBack}>{POLICY}</button><ChevronRight size={14} aria-hidden /><span aria-current="page">Top 5 transaction segment</span>
-      </nav>
       <DrawerHeader title={<span title={tx.name}>{tx.name.length > 60 ? `${tx.name.slice(0, 60)}…` : tx.name}</span>}>
         <div className="row"><Stat name="Count"><Count>204</Count></Stat><Stat name="Avg time"><Count>18.3ms</Count></Stat><Stat name="P95"><Count>195ms</Count></Stat><Stat name="Errors rate"><Tag tone="red">18.3ms</Tag></Stat></div>
       </DrawerHeader>
       <div className="drawer-body">
+        {/* The two charts sit next to each other, and stack when the drawer is narrow. */}
+        <Grid min={420} pairs>
         <Card header={<Title info>Transaction latency</Title>}>
           <div className="chart-with-side is-narrow">
             <TimeChart label="Transaction latency" type="bar" series={latency} xTicks={TIME} yTicks={ticks({ '1k': 1, '2k': 2, '3k': 3, '4k': 4 })} yMax={4} format={v => `${v}k`} height={180} />
@@ -109,6 +109,7 @@ function Segment({ tx, onBack }: { tx: Tx; onBack: () => void }) {
             <Legend vertical title="Segments" items={segLines} {...l} onAll={undefined} />
           </div>
         </Card>
+        </Grid>
         <Card flush>
           <Toolbar end={<Button variant="link" icon={Columns2}>Manage columns</Button>}><Title info>Segments</Title><Count>345</Count><SearchInput value={q} onChange={setQ} placeholder="Search table" width={260} /></Toolbar>
           <DataTable label="Segments" columns={segColumns} rows={segs.filter(s => s.name.toLowerCase().includes(q.trim().toLowerCase()))} rowKey={r => r.name} minWidth={900} empty="No segments match your search" />

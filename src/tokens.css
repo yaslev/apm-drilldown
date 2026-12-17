@@ -53,7 +53,7 @@
   --syntax-field: #00653b;
   --syntax-label: #544591;
 
-  --marker: #6c5ab5;
+  --marker: var(--c-grey-500);  /* deploy tag, line and diamond: neutral grey in both themes */
 
   --c-cyan-400: #4dcde9; --c-cyan-500: #10bddb; --c-cyan-700: #00798d; --c-cyan-800: #025e6f;
   --c-red-300: #ff9a97;  --c-red-400: #ff7a7a;  --c-red-500: #d95256;  --c-red-600: #b53c41; --c-red-800: #902b30;

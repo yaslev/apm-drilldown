@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Thermometer } from 'lucide-react'
 import { useSyncedHover } from './chartSync'
+import { HealthStrip, type HealthSpan } from './HealthStrip'
+import { clockAt, describeSpan } from '../data/shared'
 
 export type Series = { name: string; color: string; values: number[]; faint?: boolean; dashed?: boolean; label?: string }
-export type HealthSpan = { from: number; to: number; color: string }
+export type { HealthSpan } from './HealthStrip'
 type Tick = { at: number; label: string }
 
 /** Measures its own width so chart text never stretches. */
@@ -29,8 +31,10 @@ const clock = (ticks: Tick[], at: number) => {
 
 /** The "Deploy" line. `x` is in pixels. */
 export const DeployMarker = ({ x, height }: { x: number; height: number }) => (
-  <g className="deploy" transform={`translate(${Math.round(x)} 0)`} pointerEvents="none">
-    <line y2={height} /><rect x={3} y={2} width={46} height={18} rx={4} /><text x={26} y={15} textAnchor="middle">Deploy</text>
+  // Same diamond as the Deploys row in the Health timeline, on top of the dashed line.
+  <g className="deploy" transform={`translate(${Math.round(x)} 0)`} role="img" aria-label="Deploy">
+    <title>Deploy</title>
+    <line y1={10} y2={height} /><rect x={-4} y={2} width={8} height={8} rx={1} transform="rotate(45 0 6)" />
   </g>
 )
 
@@ -48,8 +52,12 @@ type TimeChartProps = {
   sync?: string
   /** Makes each bar (or the time under the pointer) clickable. */
   onPick?: (index: number) => void
+  /** Shades a stretch of the range (0–1), e.g. the minute a drawer was opened for. */
+  highlight?: { from: number; to: number; label?: string }
+  /** Only these bars can be clicked; the others are drawn as usual. */
+  canPick?: (index: number) => boolean
 }
-export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = 170, deployAt, health, format = String, categories, stacked, tip, sync = 'page', onPick }: TimeChartProps) {
+export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = 170, deployAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
   const [ref, width] = useWidth()
   const [position, setPosition] = useSyncedHover(categories ? undefined : sync)
   const [hovered, setHovered] = useState(false)
@@ -74,12 +82,15 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
   // Drops time labels that would overlap on a narrow chart.
   const gap = xTicks.length > 1 ? (xTicks[1].at - xTicks[0].at) * w : w
   const tickStep = Math.max(1, Math.ceil(62 / gap))
+  // The point (or bar) the deploy falls on: hovering it adds the deploy to the tooltip.
+  const deployIndex = deployAt === undefined ? null : bar ? Math.min(n - 1, Math.floor(deployAt * n)) : Math.round(deployAt * (n - 1))
   const heading = hover === null ? null : categories ? categories[hover] : clock(xTicks, position!)
   const named = series.filter(s => !s.faint && s.values[hover ?? 0] !== undefined)
   return (
-    <div className={`chart${onPick ? ' is-pickable' : ''}`} ref={ref} style={{ height }} onClick={() => onPick && hover !== null && onPick(hover)} onPointerMove={e => at(e.clientX)} onPointerLeave={() => { setHovered(false); setPosition(null) }}>
+    <div className={`chart${onPick && hover !== null && canPick(hover) ? ' is-pickable' : ''}`} ref={ref} style={{ height }} onClick={() => onPick && hover !== null && canPick(hover) && onPick(hover)} onPointerMove={e => at(e.clientX)} onPointerLeave={() => { setHovered(false); setPosition(null) }}>
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label={label}>
+          {highlight && <g className="chart-highlight"><rect x={left + highlight.from * w} y={top} width={Math.max((highlight.to - highlight.from) * w, 2)} height={h} /><title>{highlight.label}</title></g>}
           {yTicks.map(t => <g key={t.label}><line className="gridline" x1={left} x2={left + w} y1={y(t.at)} y2={y(t.at)} /><text x={left - 8} y={y(t.at) + 4} textAnchor="end">{t.label}</text></g>)}
           {bar && Array.from({ length: n }, (_, i) => {
             let base = 0
@@ -93,11 +104,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
             return <path key={s.name} d={`${path(tops[k])}${floor.map((v, i) => `L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).reverse().join('')}Z`} fill={s.color} opacity={stacked ? 0.4 : 0.25} />
           })}
           {!bar && series.map((s, i) => <path key={s.name + i} d={path(tops[i])} fill="none" stroke={s.color} strokeWidth={s.faint ? 1.25 : 1.75} opacity={s.faint ? 0.4 : 1} strokeDasharray={s.dashed ? '4 4' : undefined} strokeLinejoin="round" />)}
-          {health && <g>
-            <Thermometer x={left - 22} y={top + h + 11} size={14} className="strip-icon" />
-            <rect className="strip" x={left} y={top + h + 14} width={w} height={8} rx={2} />
-            {health.map((s, i) => <rect key={i} x={left + s.from * w} y={top + h + 14} width={(s.to - s.from) * w} height={8} fill={s.color} />)}
-          </g>}
+          {health && <Thermometer x={left - 22} y={top + h + 11} size={14} className="strip-icon" />}
           {categories
             ? categories.map((c, i) => i % Math.ceil(40 / (w / n)) === 0 && <text key={c} x={x(i)} y={height - 5} textAnchor="middle">{c}</text>)
             : xTicks.filter((_, i) => i % tickStep === 0).map(t => <text key={t.label} x={left + t.at * w} y={height - 5} textAnchor={t.at > 0.95 ? 'end' : t.at < 0.05 ? 'start' : 'middle'}>{t.label}</text>)}
@@ -105,10 +112,12 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
           {deployAt !== undefined && <DeployMarker x={left + deployAt * w} height={top + h + strip} />}
         </svg>
       )}
+      {health && width > 0 && <HealthStrip spans={health} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
       {hovered && hover !== null && named.length > 0 && (
         <div className="chart-tip" style={tipLeft > width / 2 ? { right: width - tipLeft + 10 } : { left: tipLeft + 10 }}>
           {heading && <strong>{heading}</strong>}
           {tip ? tip(hover) : named.map((s, i) => <span key={s.name + i}><i style={{ background: s.color }} />{s.name}<b>{format(s.values[hover], hover)}</b></span>)}
+          {deployAt !== undefined && deployIndex === hover && <span className="chart-tip-deploy"><i className="is-deploy" />Deploy<b>{clockAt(deployAt)}</b></span>}
         </div>
       )}
     </div>
@@ -147,5 +156,18 @@ export function HorizontalBars({ rows }: { rows: { name: string; value: number; 
     <div className="hbars">
       {rows.map((r, i) => <div key={i} title={`${r.name}: ${r.value}%`}><span>{r.value.toFixed(2)}%</span><span className="hbar-track"><i style={{ width: `${(r.value / max) * 100}%`, background: r.color }} /></span></div>)}
     </div>
+  )
+}
+
+/** Small trend line for a table cell, as in the Coralogix resources table: a light area under a line, with the deploy marked. */
+export function Sparkline({ values, max, color = 'var(--c-blue-500)', deployAt, label, width = 100, height = 22 }: { values: number[]; max: number; color?: string; deployAt?: number; label: string; width?: number; height?: number }) {
+  const step = width / (values.length - 1), y = (v: number) => height - 1 - (v / max) * (height - 3)
+  const line = values.map((v, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)} ${y(v).toFixed(1)}`).join('')
+  return (
+    <svg className="sparkline" width={width} height={height} role="img" aria-label={label}>
+      <path d={`${line}L${width} ${height}L0 ${height}Z`} fill={color} fillOpacity={0.12} />
+      <path d={line} fill="none" stroke={color} strokeWidth={1} />
+      {deployAt !== undefined && <line className="sparkline-deploy" x1={deployAt * width} x2={deployAt * width} y1={0} y2={height} />}
+    </svg>
   )
 }

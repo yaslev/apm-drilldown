@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { CircleAlert, MoreHorizontal } from 'lucide-react'
-import { DeployMarker, useWidth, type HealthSpan } from './charts'
+import { useWidth } from './charts'
+import { HealthStrip, type HealthSpan } from './HealthStrip'
 import { useSyncedHover } from './chartSync'
 import { IconButton } from './controls'
 
 export type TimelineEvent = { at: number; level: 'Critical' | 'Warning' }
-export type TimelineRow = { name: string; threshold: string; events: TimelineEvent[]; value?: string; chips?: string[]; rule?: string; onPick?: () => void }
+export type TimelineRow = { name: string; threshold: string; events: TimelineEvent[]; value?: string; chips?: string[]; rule?: string; onPick?: (e: TimelineEvent) => void }
 export type PolicyCheck = { name: string; value: string; color: string }
 type Props = { times: string[]; policy: HealthSpan[]; checks: PolicyCheck[]; rows: TimelineRow[]; deployAt: number; date: string; timeAt: (at: number) => string }
 
@@ -18,6 +19,7 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
   const root = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useSyncedHover('page')
   const [tip, setTip] = useState<Tip | null>(null)
+  const [deployHover, setDeployHover] = useState(false)
 
   const place = (x: number, y: number, body: ReactNode) => {
     const r = root.current!.getBoundingClientRect()
@@ -46,10 +48,21 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
           <span role="columnheader" aria-label="Check" />
           <div className="timeline-track" role="columnheader" aria-label="Time" ref={ref}>{times.map(t => <span key={t}>{t}</span>)}</div>
         </div>
+        {/* Deploys get their own row; the guide line through the checks shows only while the marker is hovered or focused. */}
+        <div className="timeline-row is-deploys" role="row">
+          <strong role="cell">Deploys</strong>
+          <div className="timeline-track" role="cell">
+            <span className="timeline-deploy-mark" role="img" tabIndex={0} aria-label={`Deploy, ${timeAt(deployAt)}`} style={{ left: `${deployAt * 100}%` }}
+              onPointerEnter={ev => { const b = ev.currentTarget.getBoundingClientRect(); setDeployHover(true); place(b.left + b.width / 2, b.top + b.height / 2, <><time>{date} {timeAt(deployAt)}</time><span className="timeline-tip-row"><i className="dot is-deploy" /><strong>Deploy</strong></span></>) }}
+              onPointerLeave={() => { setDeployHover(false); setTip(null) }}
+              onFocus={ev => { const b = ev.currentTarget.getBoundingClientRect(); setDeployHover(true); place(b.left + b.width / 2, b.top + b.height / 2, <><time>{date} {timeAt(deployAt)}</time><span className="timeline-tip-row"><i className="dot is-deploy" /><strong>Deploy</strong></span></>) }}
+              onBlur={() => { setDeployHover(false); setTip(null) }} />
+          </div>
+        </div>
         <div className="timeline-row" role="row">
           <strong role="cell">Policy</strong>
           <div className="timeline-track" role="cell" aria-label="Overall health over time" onPointerMove={e => place(e.clientX, e.clientY, policyTip(track(e.clientX)))} onPointerLeave={() => setTip(null)}>
-            {policy.map((p, i) => <i key={i} className="timeline-span" style={{ left: `${p.from * 100}%`, width: `${(p.to - p.from) * 100}%`, background: p.color }} />)}
+            <HealthStrip spans={policy} tooltip={false} label="Overall health over time" describe={p => `${p.level} ${timeAt(p.from).slice(0, 5)}–${timeAt(p.to).slice(0, 5)}`} />
           </div>
         </div>
         {rows.map(r => (
@@ -60,13 +73,13 @@ export function HealthTimeline({ times, policy, checks, rows, deployAt, date, ti
                 const show = (el: HTMLElement) => { const b = el.getBoundingClientRect(); place(b.left + b.width / 2, b.top + b.height / 2, eventTip(r, e)) }
                 return <button type="button" key={i} className="timeline-dot" aria-label={`${r.name}, ${e.level}, ${timeAt(e.at)}`} style={{ left: `${e.at * 100}%`, background: color[e.level], color: color[e.level] }}
                   onPointerEnter={ev => show(ev.currentTarget)} onPointerLeave={() => setTip(null)}
-                  onClick={r.onPick} onFocus={ev => { show(ev.currentTarget); setPosition(e.at) }} onBlur={() => { setTip(null); setPosition(null) }} />
+                  onClick={() => r.onPick?.(e)} onFocus={ev => { show(ev.currentTarget); setPosition(e.at) }} onBlur={() => { setTip(null); setPosition(null) }} />
               })}
             </div>
           </div>
         ))}
         {width > 0 && <svg className="timeline-deploy" width={width} height="100%">
-          <DeployMarker x={deployAt * width} height={2000} />
+          {deployHover && <line className="deploy-guide" x1={deployAt * width} x2={deployAt * width} y1={52} y2="100%" />}
           {position !== null && <line className="crosshair" x1={position * width} x2={position * width} y1={0} y2="100%" />}
         </svg>}
       </div>

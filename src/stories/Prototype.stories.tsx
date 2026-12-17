@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentType } from 'react'
 import { App } from '../App'
+import { DrawerProvider } from '../components/Drawer'
 import { Dependencies } from '../sections/Dependencies'
 import { Errors } from '../sections/Errors'
 import { Databases, ExternalCalls } from '../sections/ExternalCalls'
 import { HealthSection } from '../sections/HealthSection'
 import { Infrastructure } from '../sections/Infrastructure'
 import { Logs } from '../sections/Logs'
-import { Messaging } from '../sections/Messaging'
 import { Overview } from '../sections/Overview'
 import { Profiling } from '../sections/Profiling'
 import { RuntimeSection } from '../sections/Runtime'
@@ -20,7 +20,7 @@ export default meta
 type Story = StoryObj
 
 export const FullPage: Story = { render: () => <App /> }
-const body = (Body: ComponentType): Story => ({ parameters: { layout: 'padded' }, render: () => <div className="section"><div className="section-body"><Body /></div></div> })
+const body = (Body: ComponentType): Story => ({ parameters: { layout: 'padded' }, render: () => <DrawerProvider><div className="section"><div className="section-body"><Body /></div></div></DrawerProvider> })
 export const ServiceOverview = body(Overview)
 export const Health = body(HealthSection)
 export const ErrorsSection = { ...body(Errors), name: 'Errors' }
@@ -30,7 +30,6 @@ export const DependenciesSection = { ...body(Dependencies), name: 'Dependencies'
 export const ExternalCallsSection = { ...body(ExternalCalls), name: 'External calls' }
 export const DatabasesSection = { ...body(Databases), name: 'Databases' }
 export const Runtime = body(RuntimeSection)
-export const MessagingSection = { ...body(Messaging), name: 'Messaging' }
 export const LogsSection = { ...body(Logs), name: 'Logs' }
 export const SloSection = { ...body(Slo), name: 'SLO' }
 export const ProfilingSection = { ...body(Profiling), name: 'Profiling' }

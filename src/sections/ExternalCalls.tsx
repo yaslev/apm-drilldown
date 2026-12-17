@@ -6,7 +6,7 @@ import { DataTable, type Column } from '../components/data'
 import { FilterBar } from '../components/FilterBar'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, MethodTag } from '../components/tags'
-import { DEPLOY, HEALTH_STRIP, TIME, shift, ticks } from '../data/shared'
+import { DEPLOY, HEALTH_STRIP, TIME, align, shift, ticks } from '../data/shared'
 
 const colors = ['green-500', 'cyan-500', 'blue-500', 'purple-600', 'magenta-500', 'pink-400', 'orange-300', 'yellow-400']
 // The Make file shows unfilled template names, cut off, for every series.
@@ -16,13 +16,14 @@ const shares = [
   [.7, .3, .3, .3, .4, .3, .5, .6, .4, .5, .4, .3], [.5, .4, .3, .4, .6, 1.4, 1.2, .4, .4, .3, .4, .3], [.3, .2, .3, .3, .3, .4, .6, .4, .3, .4, .3, .2], [1.6, .4, .3, .6, .3, .7, .7, .7, .4, .4, .4, .3],
 ]
 export const consuming: Series[] = shares.map((values, i) => ({ name: `Series ${i + 1}`, label, color: `var(--c-${colors[i]})`, values }))
-const wave = [2.7, 2.9, 3, 3.3, 3.5, 3.6, 3.5, 3.6, 3.7, 4, 4, 3.2]
+const wave = align([2.7, 2.9, 3, 3.3, 3.5, 3.6, 3.5, 3.6, 3.7, 4, 4, 3.2], 1.55)
 const latency: Series[] = colors.map((c, i) => ({ name: `Series ${i + 1}`, label, color: `var(--c-${c})`, values: shift(wave, -i * .28, 1 - i * .04) }))
 const percentiles = { P99: 1.2, P95: 1, P75: .8, Avg: .6 }
-const totals = [.1, 1.3, 3.4, 4.8, 1.2, 1.4, 4.8, 4.8, 4.8, .1, .8, .8, 0, .8, 0, .8, .8]
+// External calls are retried in the critical minutes.
+const totals = align([.1, 1.3, 3.4, 4.8, 1.2, 1.4, 4.8, 4.8, 4.8, .1, .8, .8, 0, .8, 0, .8, .8], 2.4, { bar: true, cap: 4.9 })
 export const calls: Series[] = [['MySQL Find', 800, .2], ['Billing/Process', 700, .2], ['Redis Get (3)', 600, .2], ['Redis Get (2)', 500, .2], ['Redis Get', 400, .2]]
   .map(([name, c, k]) => ({ name: name as string, label: (name as string).replace(/ \(\d\)/, ''), color: c === 600 ? 'var(--c-blue-400)' : `var(--c-cyan-${c})`, values: totals.map(t => +(t * (k as number)).toFixed(2)) }))
-const errors: Series[] = [{ name: 'hipstershop.ProductCatalogService/GetProduct', color: 'var(--status-critical)', values: [2.4, 2.5, 2.35, 2.65, 2.65, 4.05, 3.1, 3, 3.2, 2.75, 2.7, 3, 3, 2.95] }]
+const errors: Series[] = [{ name: 'hipstershop.ProductCatalogService/GetProduct', color: 'var(--status-critical)', values: align([2.4, 2.5, 2.35, 2.65, 2.65, 4.05, 3.1, 3, 3.2, 2.75, 2.7, 3, 3, 2.95], 1.6, { cap: 4.8 }) }]
 const y5 = ticks({ y1: 1, y2: 2, y3: 3, y4: 4, y5: 5 })
 
 type Row = { name: string; method?: 'Post'; ms: number }

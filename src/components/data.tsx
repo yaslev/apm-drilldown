@@ -3,13 +3,13 @@ import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-rea
 import { IconButton } from './controls'
 
 export type Column<T> = { key: string; header: ReactNode; align?: 'right'; width?: number | string; render: (row: T, index: number) => ReactNode }
-type TableProps<T> = { label: string; columns: Column<T>[]; rows: T[]; rowKey: (r: T, i: number) => string | number; maxHeight?: number; minWidth?: number; accent?: (r: T) => string | undefined; hideHeader?: boolean; dense?: boolean; empty?: string; onRowClick?: (r: T) => void; rowLabel?: (r: T) => string }
+type TableProps<T> = { label: string; columns: Column<T>[]; rows: T[]; rowKey: (r: T, i: number) => string | number; maxHeight?: number; minWidth?: number; accent?: (r: T) => string | undefined; hideHeader?: boolean; dense?: boolean; empty?: string; onRowClick?: (r: T) => void; rowLabel?: (r: T) => string; /** Columns share the table's width instead of growing with their content; columns without a width take what is left. */ fit?: boolean }
 /** Every table on the page. `accent` colours the row's left edge. */
 /** `onRowClick` makes each row open something; rows then take focus and open with Enter. */
-export function DataTable<T>({ label, columns, rows, rowKey, maxHeight, minWidth, accent, hideHeader, dense, empty = 'No results', onRowClick, rowLabel }: TableProps<T>) {
+export function DataTable<T>({ label, columns, rows, rowKey, maxHeight, minWidth, accent, hideHeader, dense, empty = 'No results', onRowClick, rowLabel, fit }: TableProps<T>) {
   return (
     <div className="table-wrap" style={{ maxHeight }} tabIndex={0} role="region" aria-label={label}>
-      <table className={dense ? 'is-dense' : undefined} style={{ minWidth }}>
+      <table className={[dense && 'is-dense', fit && 'is-fit'].filter(Boolean).join(' ') || undefined} style={{ minWidth }}>
         <colgroup>{columns.map(c => <col key={c.key} style={{ width: c.width }} />)}</colgroup>
         {!hideHeader && <thead><tr>{columns.map(c => <th key={c.key} scope="col" className={c.align}>{c.header}</th>)}</tr></thead>}
         <tbody>
