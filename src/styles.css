@@ -342,7 +342,7 @@ tr.is-clickable:focus-visible { outline: 2px solid var(--border-interactive); ou
 .facets { position: sticky; top: 79px; align-self: start; display: flex; flex-direction: column; gap: 16px; height: calc(100vh - 79px); overflow: auto; padding: 16px; background: var(--surface-card); border-right: 1px solid var(--border-subtle); }
 .facets fieldset { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--border-subtle); min-width: 0; }
 .facets legend { padding: 0 0 6px; font-weight: 600; color: var(--text-secondary); }
-.facets label { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; text-transform: capitalize; }
+.facets label:not(.search) { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; text-transform: capitalize; }
 .facets input { margin: 0; accent-color: var(--button); }
 .facet-count { margin-left: auto; color: var(--text-secondary); }
 .hex-box { height: 150px; display: flex; align-items: center; }
