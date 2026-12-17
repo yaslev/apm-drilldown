@@ -21,7 +21,8 @@ const tone: Record<Status, Tone> = { Failed: 'red', Pending: 'orange', Running: 
 /** The 6 orders-api pods of the incident (the same pods the errors and logs name). 5 of them pass the 90% CPU policy at 07:05–07:07. */
 const PEAKS = [94, 93, 95, 91, 92, 84]
 const NODES = ['ip-10-0-12-48', 'ip-10-0-14-73', 'ip-10-0-12-48', 'ip-10-0-16-21', 'ip-10-0-14-73', 'ip-10-0-16-21']
-const pods: Pod[] = PODS.map((name, i) => ({ name, status: 'Running', node: `${NODES[i]}.eu-west-1.compute.internal`, age: '11m', restarts: 0, cpu: `${PEAKS[i] * 10} mCores`, memReq: '512 MiB', peak: PEAKS[i] }))
+export const ORDERS_PODS: Pod[] = PODS.map((name, i) => ({ name, status: 'Running', node: `${NODES[i]}.us-east-2.compute.internal`, age: '11m', restarts: 0, cpu: `${PEAKS[i] * 10} mCores`, memReq: '512 MiB', peak: PEAKS[i] }))
+const pods = ORDERS_PODS
 const LIMIT = 90
 /** Each container of a pod: the app takes nearly all of the CPU, the sidecar a little. */
 const containersOf = (p: Pod) => [{ name: 'orders-api', cpu: (p.peak ?? 0) * 10 - 38, mem: 371 }, { name: 'istio-proxy', cpu: 38, mem: 41 }]

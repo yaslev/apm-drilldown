@@ -24,11 +24,16 @@ const latency: Series[] = [
   { name: 'P75', color: 'var(--series-2)', values: base.map(v => +(v * .85).toFixed(3)) },
   { name: 'Avg', color: 'var(--series-1)', values: base.map(v => +(v * .65).toFixed(3)) },
 ]
-// 21 pods; a third crash in the critical minutes and come back by 07:09.
-const pods: Series[] = [{ name: 'Running pods', color: 'var(--c-green-600)', values: curve({ base: 21, peak: 13, seed: 4, noise: 0, digits: 0 }) }]
+// orders-api's 6 pods never crash: the deploy (07:04) and the rollback (07:07) each surge one extra pod while they roll,
+// and in the critical minutes most pods fail their readiness probe ("redis unreachable"), so they run but take no traffic.
+const RUNNING = [6, 6, 6, 6, 7, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 6]
+const READY = [6, 6, 6, 6, 6, 3, 2, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+const CPU = [41, 41, 41, 41, 68, 92, 92, 41, 41, 41, 41, 41, 41, 41, 41, 41]
+const MEMORY = [62, 62, 62, 62, 71, 85, 85, 62, 62, 62, 62, 62, 62, 62, 62, 62]
+const pods: Series[] = [{ name: 'Running pods', color: 'var(--c-green-600)', values: RUNNING }]
 const podsTip = (i: number) => {
-  const n = Math.round(pods[0].values[i]), down = 21 - n
-  return <><span style={{ color: down ? 'var(--tag-red-text)' : 'var(--tag-green-text)' }}>{n}/21 pods running</span><span>CPU: {Math.round(46 + down * 16 / 3)}%</span><span style={{ color: down ? 'var(--tag-orange-text)' : undefined }}>Memory: {Math.round(63 + down * 10 / 3)}%</span></>
+  const unready = RUNNING[i] - READY[i]
+  return <><span>{RUNNING[i]} pods running</span><span style={{ color: unready ? 'var(--tag-red-text)' : 'var(--tag-green-text)' }}>{READY[i]}/{RUNNING[i]} ready</span><span style={{ color: CPU[i] > 90 ? 'var(--tag-red-text)' : undefined }}>CPU: {CPU[i]}%</span><span>Memory: {MEMORY[i]}%</span></>
 }
 const apdex: Series[] = [{ name: 'Apdex', color: 'var(--series-3)', values: curve({ base: 0.93, peak: 0.28, seed: 5, noise: 0.03 }).map(v => Math.min(v, 1)) }]
 const apdexAvg = (apdex[0].values.reduce((a, b) => a + b, 0) / apdex[0].values.length).toFixed(2)
@@ -55,7 +60,7 @@ export function Overview() {
             <Legend items={[...throughput].reverse()} {...t} onAll={undefined} />
           </Card>
           <Card header={<Title icon={Server}>Running pods</Title>}>
-            <TimeChart label="Running pods over time" series={pods} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '25': 25 })} yMax={25} deployAt={DEPLOY} rollbackAt={ROLLBACK} tip={podsTip} />
+            <TimeChart label="Running pods over time" series={pods} xTicks={TIME} health={HEALTH_STRIP} yTicks={ticks({ '0': 0, '4': 4, '8': 8 })} yMax={8} deployAt={DEPLOY} rollbackAt={ROLLBACK} tip={podsTip} />
           </Card>
           <Card header={<><Title>Apdex by</Title><Select label="Apdex by" value="Service" options={['Service']} /><Count>{apdexAvg}</Count></>}>
             <TimeChart label="Apdex over time" series={apdex} xTicks={TIME} yTicks={ticks({ '0': 0, '1': 1 })} yMax={1} deployAt={DEPLOY} rollbackAt={ROLLBACK} health={HEALTH_STRIP} />

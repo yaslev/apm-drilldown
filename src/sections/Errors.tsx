@@ -52,7 +52,7 @@ export function Errors({ focus, fill }: Props) {
       <Panel>
         <Card header={<><Title>Error</Title><Select label="Errors shown as" value="Count" options={['Count']} /><Select label="Errors included" value="All" options={['All']} /><span>of {errorGroups.length}</span></>} actions={<Button variant="ghost" icon={BarChart3}>Metric</Button>}>
           <div className="chart-with-side">
-            <TimeChart label="Errors per minute by error group" type="bar" series={legend.visible} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} rollbackAt={axis.rollbackAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
+            <TimeChart label="Errors per minute by error group" type="bar" series={legend.visible} toPage={axis.toPage} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} rollbackAt={axis.rollbackAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
             <Legend title="Error groups" vertical items={shown.map(s => ({ ...s, label: `${s.name} · max ${fmt(max(s))}` }))} {...legend} />
           </div>
         </Card>

@@ -50,7 +50,7 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
         <Panel>
           <Card header={<><Title>Error by Operations</Title><Select label="Errors shown as" value="Count" options={['Count']} /><Select label="Operations included" value="All" options={['All']} /><span>of {group.operations.length}</span></>}>
             <div className="chart-with-side">
-              <TimeChart label="Errors per minute by operation" type="bar" series={legend.visible} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} rollbackAt={axis.rollbackAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
+              <TimeChart label="Errors per minute by operation" type="bar" series={legend.visible} toPage={axis.toPage} xTicks={axis.xTicks} yTicks={ticks({ '0': 0, [fmt(yTop / 2)]: yTop / 2, [fmt(yTop)]: yTop })} yMax={yTop} deployAt={axis.deployAt} rollbackAt={axis.rollbackAt} health={axis.health} format={v => fmt(v)} sync={focus ? 'window' : undefined} />
               <Legend title="Operations" vertical items={ops.map(o => ({ ...o, label: `${o.name} · max ${fmt(Math.max(...o.values))}` }))} {...legend} />
             </div>
           </Card>

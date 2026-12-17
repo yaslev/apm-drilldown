@@ -541,3 +541,7 @@ table.is-fit td .truncate { display: block; }
 .is-critical-text { color: var(--status-critical); }
 /* Drawer bar icons as in live: 1px lines in 24px buttons. */
 .drawer-bar .icon-btn svg { stroke-width: 1.5; }
+/* Long names in a vertical legend wrap: the colour square stays on the first line, beside the text's top. */
+.legend.is-vertical > * { align-items: flex-start; }
+.legend.is-vertical > * > i { margin-top: 5px; }
+.legend.is-vertical > label > input { margin-top: 3px; }

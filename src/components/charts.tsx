@@ -1,3 +1,4 @@
+import { healthAt } from '../data/health'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSyncedHover } from './chartSync'
 import { HealthStrip, type HealthSpan } from './HealthStrip'
@@ -38,6 +39,9 @@ export const DeployMarker = ({ x, height }: { x: number; height: number }) => (
 )
 
 type TimeChartProps = {
+  /** For a chart zoomed to a window: turns a point on the chart (0–1) into a point on the page's 15 minutes, so the health strip's hover tells the right time. */
+  toPage?: (p: number) => number
+
   label: string; type?: 'line' | 'bar' | 'area'; series: Series[]
   xTicks: Tick[]; yTicks: Tick[]; yMax: number; yMin?: number
   height?: number; deployAt?: number; /** The rollback that ended the incident, drawn like the deploy. */ rollbackAt?: number; health?: HealthSpan[]; format?: (v: number, index: number) => string
@@ -59,7 +63,7 @@ type TimeChartProps = {
 /** One plot height for every time chart on every page, so cards side by side line up. */
 export const CHART_HEIGHT = 190
 
-export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = CHART_HEIGHT, deployAt, rollbackAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
+export function TimeChart({ toPage = p => p, label, type = 'line', series, xTicks, yTicks, yMax, yMin = 0, height = CHART_HEIGHT, deployAt, rollbackAt, health, format = String, categories, stacked, tip, sync = 'page', onPick, highlight, canPick = () => true }: TimeChartProps) {
   const [ref, width] = useWidth()
   const [position, setPosition] = useSyncedHover(categories ? undefined : sync)
   const [hovered, setHovered] = useState(false)
@@ -123,7 +127,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
           {releases.map(r => <DeployMarker key={r.name} x={left + r.at * w} height={top + h + strip} />)}
         </svg>
       )}
-      {health && width > 0 && <HealthStrip spans={health} onSpan={setStripSpan} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
+      {health && width > 0 && <HealthStrip spans={health} onSpan={setStripSpan} momentAt={p => healthAt(toPage(p))} describe={sp => describeSpan({ ...sp, from: toPage(sp.from), to: toPage(sp.to) })} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
       {hovered && hover !== null && named.length > 0 && (
         <div className="chart-tip" style={tipLeft > width / 2 ? { right: width - tipLeft + 10 } : { left: tipLeft + 10 }}>
           {heading && <strong>{heading}</strong>}
