@@ -427,7 +427,7 @@ table.is-fit td .truncate { display: block; }
 .sparkline { display: block; }
 .sparkline-deploy { stroke: var(--marker); stroke-width: 1; stroke-dasharray: 2 2; stroke-opacity: .6; }
 
-.resources-overview { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-card); }
+.resources-overview { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; background: var(--surface-card); }
 .resources-overview > .tree { align-self: flex-start; }
 .resources-overview .title.is-large { font-size: 14px; font-weight: 600; }
 
