@@ -499,3 +499,11 @@ table.is-fit td .truncate { display: block; }
 .dep-node .dep-node-icon { border-radius: var(--r-sm); } /* 32px tile inside the map cards */
 /* When the chart tooltip is open, the strip label under it stays hidden so it never covers the tooltip. */
 .chart:has(.chart-tip) .health-tip { display: none; }
+
+/* Folded Infrastructure Overview: title on the left, the three chart names on the right, on one line. */
+.resources-overview.is-folded { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 16px; }
+.overview-folded { display: flex; align-items: center; gap: 8px; }
+.overview-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-card); }
+.overview-chip-name { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding-right: 4px; color: var(--text-primary); }
+.overview-chip-name svg { color: var(--icon); }
+.overview-chip-name:hover { color: var(--text-link, var(--text-primary)); }
