@@ -435,7 +435,7 @@ table.is-fit td .truncate { display: block; }
 
 /* Dependencies: simple map like the Coralogix Analyze dependency map */
 .split.has-dep-map { grid-template-columns: minmax(300px, 2fr) minmax(500px, 3fr); }
-.dep-map { position: relative; overflow: hidden; border-left: 1px solid var(--border-subtle); background: var(--surface-card); }
+.dep-map { position: relative; overflow: hidden; background: var(--surface-card); }
 .dep-lines { position: absolute; inset: 0; }
 .dep-lines path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 .dep-lines text { font-size: 11px; fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-card); stroke-width: 6px; stroke-linejoin: round; }
@@ -451,3 +451,22 @@ table.is-fit td .truncate { display: block; }
 .volume-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; width: 100%; }
 .volume-bar { width: 64px; height: 3px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; }
 .volume-bar i { display: block; height: 100%; background: var(--border-interactive); }
+
+/* Dependencies left list: Coralogix Analyze list (title 16/600, 32px search, 48px rows, 36px icon tile) */
+.dep-list { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border-subtle); }
+.dep-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 0; }
+.dep-list-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.dep-list-search { padding: 16px 16px 12px; }
+.dep-list-search .search { width: 100% !important; height: 32px; }
+.dep-list-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 4px; border-bottom: 1px solid var(--border-subtle); }
+.dep-list-row.is-header { min-height: 32px; padding-left: 16px; color: var(--text-secondary); }
+.dep-list-row.is-header span + span { text-align: right; border-left: 1px solid var(--border-subtle); }
+.dep-list-row.is-current { background: color-mix(in srgb, var(--status-ok) 12%, transparent); }
+.dep-list-body { max-height: 352px; overflow: auto; }
+.dep-list-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dep-list-name .dep-node-icon { width: 36px; height: 36px; }
+.dep-list-link { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-link, var(--border-interactive)); }
+.dep-list-volume { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.dep-list-volume .volume-bar { width: 64px; }
+.dep-map-pane { position: relative; min-width: 0; }
+.dep-map-bar { position: absolute; z-index: 1; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-md); color: var(--text-secondary); }

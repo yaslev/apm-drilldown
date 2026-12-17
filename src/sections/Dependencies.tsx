@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import { Crosshair, MoreVertical, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
+import { Crosshair, MoreVertical, ZoomIn, ZoomOut } from 'lucide-react'
 import { useWidth } from '../components/charts'
-import { Button, IconButton, SearchInput, SegmentedControl, Switch, Title } from '../components/controls'
-import { DataTable, Pagination, type Column } from '../components/data'
+import { IconButton, SearchInput, SegmentedControl, Select } from '../components/controls'
 import { useDrawer } from '../components/Drawer'
-import { Card, Toolbar } from '../components/layout'
+import { Card } from '../components/layout'
 import { dependencyTab } from '../drawers/Dependency'
 import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
-import { Count } from '../components/tags'
 import type { Health } from '../data/types'
 
 type Row = { name: string; runtime: Runtime; relation: 'Current' | 'Upstream' | 'Downstream'; health: Health; type: string; requests: string }
@@ -43,7 +41,7 @@ function MapCard({ node, current: isCurrent, style }: { node: Node; current?: bo
 function DependencyMap() {
   const [ref, width] = useWidth()
   // Cards shrink with the pane so all three columns always fit, leaving room for the latency labels between them.
-  const W = Math.min(170, Math.max(120, (width - 32 - 2 * 56) / 3)), H = 72, height = 400, gap = 16
+  const W = Math.min(170, Math.max(120, (width - 32 - 2 * 56) / 3)), H = 72, height = 488, gap = 16
   const colX = [16, width / 2 - W / 2, width - W - 16]
   const ys = (n: number) => Array.from({ length: n }, (_, i) => (height - (n * H + (n - 1) * gap)) / 2 + i * (H + gap))
   const cy = (height - H) / 2
@@ -70,36 +68,53 @@ function DependencyMap() {
 const opens = new Set(['trafficSimulator', 'cassandra'])
 // Request volume per row: the number, how many times the current service's volume it is, and a bar, as in the Coralogix Analyze list.
 const volumes = [569, 571, 31, 1, 412, 96, 233, 31, 12, 845, 120, 64, 8, 3]
-const BASE = 569
+const BASE = 569, MAX = Math.max(...volumes)
 type Scope = 'All' | 'Upstream' | 'Downstream'
-const columns = (open: (name: string) => void): Column<Row & { volume: number }>[] => [
-  { key: 'menu', header: <span className="sr-only">Actions</span>, width: 40, render: r => <IconButton icon={MoreVertical} label={`${r.name} actions`} size={14} /> },
-  { key: 'name', header: 'Name', render: r => opens.has(r.name)
-    ? <button type="button" className="title link-cell" onClick={() => open(r.name)}><ServiceIcon runtime={r.runtime} />{r.name}</button>
-    : <span className="title"><ServiceIcon runtime={r.runtime} /><span className="truncate">{r.name}</span></span> },
-  { key: 'volume', header: 'Request Volume', align: 'right', width: 150, render: r => (
-    <span className="volume-cell"><span>{r.volume} ({(r.volume / BASE).toFixed(r.volume / BASE >= 1 ? 0 : 1)}X)</span><span className="volume-bar"><i style={{ width: `${Math.min(r.volume / Math.max(...volumes), 1) * 100}%` }} /></span></span>
-  ) },
-]
+
+/* Left column copies the Coralogix "Analyze" dependency list: title with All / Upstream / Downstream,
+   a full-width search, then Name and Request Volume rows with a menu, a 36px icon tile and a volume bar.
+   The current service's row is tinted. */
 export function Dependencies() {
-  const [q, setQ] = useState(''), [map, setMap] = useState(true), [scope, setScope] = useState<Scope>('All')
+  const [q, setQ] = useState(''), [scope, setScope] = useState<Scope>('All'), [latency, setLatency] = useState<'avg' | 'p95' | 'p99'>('avg')
   const { open } = useDrawer()
   const all = rows.map((r, i) => ({ ...r, volume: volumes[i] ?? 1 }))
   const shown = all.filter(r => (scope === 'All' || r.relation === scope || r.relation === 'Current') && r.name.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <Card flush>
-      <Toolbar end={<><Button variant="link" icon={RotateCcw} onClick={() => { setQ(''); setScope('All'); setMap(true) }}>Back to default</Button><Switch label="Context map" checked={map} onChange={setMap} /></>}>
-        <Title>Services</Title><span className="row"><Count>{shown.length}</Count> / 25</span>
-        <SegmentedControl label="Dependencies shown" value={scope} segments={[{ value: 'All' }, { value: 'Upstream' }, { value: 'Downstream' }]} onChange={setScope} />
-        <SearchInput value={q} onChange={setQ} placeholder="Search" width={240} />
-      </Toolbar>
-      <div className={`split${map ? " has-dep-map" : " is-single"}`}>
-        <div>
-          {/* Kept simple like the Analyze list: name and request volume only; the left line still shows health. */}
-          <DataTable label="Services" columns={columns(name => open(dependencyTab(name)))} rows={shown} rowKey={(r, i) => r.name + i} accent={r => accent[r.health]} maxHeight={400} empty="No services match your search" />
-          <Pagination text={`1-${shown.length} of ${shown.length}`} page={1} pages={1} onPage={() => {}} />
+      <div className="split has-dep-map">
+        <div className="dep-list">
+          <div className="dep-list-head">
+            <h3>Dependency Map</h3>
+            <SegmentedControl label="Dependencies shown" value={scope} segments={[{ value: 'All' }, { value: 'Upstream' }, { value: 'Downstream' }]} onChange={setScope} />
+          </div>
+          <div className="dep-list-search"><SearchInput value={q} onChange={setQ} placeholder="Search" width="100%" /></div>
+          <div className="dep-list-table" role="table" aria-label="Dependencies">
+            <div className="dep-list-row is-header" role="row"><span role="columnheader">Name</span><span role="columnheader">Request Volume</span></div>
+            <div className="dep-list-body">
+              {shown.length === 0 && <p className="empty">No services match your search</p>}
+              {shown.map((r, i) => {
+                const ratio = r.volume / BASE
+                const name = <><span className="dep-node-icon"><ServiceIcon runtime={r.runtime} size={18} /></span><span className="truncate">{r.name}</span></>
+                return (
+                  <div key={r.name + i} className={`dep-list-row${r.relation === 'Current' ? ' is-current' : ''}`} role="row">
+                    <span role="cell" className="dep-list-name">
+                      <IconButton icon={MoreVertical} label={`${r.name} actions`} size={14} />
+                      {opens.has(r.name) ? <button type="button" className="dep-list-link" onClick={() => open(dependencyTab(r.name))}>{name}</button> : name}
+                    </span>
+                    <span role="cell" className="dep-list-volume">
+                      <span>{r.volume} ({ratio >= 1 ? Math.round(ratio) : ratio.toFixed(1)}X)</span>
+                      <span className="volume-bar"><i style={{ width: `${Math.max(r.volume / MAX * 100, 2)}%` }} /></span>
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
         </div>
-        {map && <DependencyMap />}
+        <div className="dep-map-pane">
+          <div className="dep-map-bar"><span>Based on 1000 traces</span><span className="divider" /><Select label="Latency" value={latency} options={['avg', 'p95', 'p99']} onChange={setLatency} /></div>
+          <DependencyMap />
+        </div>
       </div>
     </Card>
   )
