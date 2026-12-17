@@ -203,7 +203,7 @@ td.empty, p.empty { padding: 32px 12px; text-align: center; color: var(--text-se
 .timeline-row.is-head { height: 52px; }
 .is-head .timeline-track { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; padding-bottom: 8px; font-weight: 600; color: var(--text-secondary); overflow: hidden; }
 .is-head .timeline-track span { padding-left: 8px; }
-.timeline-dot { position: absolute; top: calc(50% - 8px); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; }
+.timeline-dot { position: absolute; top: calc(50% - 6px); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
 button.timeline-dot { transition: box-shadow .15s; }
 .timeline-dot:hover, .timeline-dot:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent); outline: 0; }
 .timeline-name { color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
