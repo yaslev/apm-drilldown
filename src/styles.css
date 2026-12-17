@@ -284,7 +284,7 @@ button.timeline-dot { transition: box-shadow .15s; }
 .drawer-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 36px; padding: 0 8px 0 0; background: var(--surface-page); border-bottom: 1px solid var(--border-subtle); }
 .drawer-tabs { display: flex; align-self: stretch; min-width: 0; overflow-x: auto; }
 .drawer-tab { display: flex; align-items: center; gap: 2px; max-width: 260px; padding: 0 6px 0 10px; border-right: 1px solid var(--border-subtle); color: var(--text-secondary); }
-.drawer-tab[aria-current] { background: var(--surface-card); color: var(--text-primary); box-shadow: inset 0 -2px var(--border-interactive); }
+.drawer-tab[aria-current] { background: var(--surface-card); color: var(--text-primary); }
 .drawer-tab > button:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; padding-right: 4px; }
 .drawer-tab:only-child { padding-right: 10px; }
 .drawer-content { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
@@ -533,3 +533,11 @@ table.is-fit td .truncate { display: block; }
 .log-steps button:hover, .log-steps button.is-picked { border-color: var(--status-warning); }
 .log-steps time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .log-table { display: contents; }
+/* Pods drawer, styled like the live Infrastructure Explorer: a collapsible Overview row above the table, pods that expand into containers. */
+.explorer-overview { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 16px; border-bottom: 1px solid var(--border-subtle); }
+.explorer-overview > button { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; height: 32px; color: var(--text-primary); }
+.pod-name { gap: 4px; min-width: 0; flex-wrap: nowrap; }
+.pod-container { padding-left: 28px; color: var(--text-secondary); }
+.is-critical-text { color: var(--status-critical); }
+/* Drawer bar icons as in live: 1px lines in 24px buttons. */
+.drawer-bar .icon-btn svg { stroke-width: 1.5; }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ChevronLeft, ChevronRight, Clock, Link2, Maximize2, Minimize2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Link, Maximize2, Minimize2, X } from 'lucide-react'
 import { IconButton } from './controls'
 
 export type DrawerTab = { id: string; title: string; body: ReactNode }
@@ -78,7 +78,7 @@ export function DrawerProvider({ children }: { children: ReactNode }) {
               ))}
             </div>
             <div className="row">
-              <IconButton icon={Link2} label={copied ? 'Link copied' : 'Copy link'} onClick={() => { navigator.clipboard?.writeText(location.href); setCopied(true); setTimeout(() => setCopied(false), 1500) }} />
+              <IconButton icon={Link} label={copied ? 'Link copied' : 'Copy link'} onClick={() => { navigator.clipboard?.writeText(location.href); setCopied(true); setTimeout(() => setCopied(false), 1500) }} />
               <IconButton icon={wide ? Minimize2 : Maximize2} label={wide ? 'Collapse drawer' : 'Expand drawer'} onClick={() => setWide(!wide)} />
               <IconButton icon={X} label="Close drawer" onClick={close} />
             </div>

@@ -1,73 +1,96 @@
 import { useState } from 'react'
-import { Activity, BarChart3, Boxes, CalendarClock, CodeXml, ExternalLink, List, Logs, PanelsTopLeft, Plus, Search, Split, Workflow } from 'lucide-react'
+import { Activity, BarChart3, Boxes, CalendarClock, ChevronDown, ChevronRight, CodeXml, List, Logs, PanelsTopLeft, Plus, Split, Workflow } from 'lucide-react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
-import { Button, IconButton, SearchInput, Title } from '../components/controls'
+import { IconButton, SearchInput, Title } from '../components/controls'
 import { DataTable, ProgressBar, type Column } from '../components/data'
 import { DrawerHeader, useDrawer, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, SideNav, Toolbar } from '../components/layout'
-import { Count, HealthTag, Tag, type Tone } from '../components/tags'
-import { shift, ticks } from '../data/shared'
+import { Count, HealthTag, QueryChip, Tag, type Tone } from '../components/tags'
+import { DEPLOY, HEALTH_STRIP, ROLLBACK, TIME, ticks } from '../data/shared'
+import { PODS } from '../data/errors'
 
 /** Opened from a CPU dot in the Health timeline. */
 export const podsCpuTab = (): DrawerTab => ({ id: 'pods-cpu', title: '5 pods high CPU', body: <PodsCpu /> })
 export const podTab = (pod: Pod): DrawerTab => ({ id: `pod-${pod.name}`, title: pod.name, body: <PodDetails pod={pod} /> })
 
 export type Status = 'Failed' | 'Pending' | 'Running'
-export type Pod = { name: string; status: Status; node: string; age: string; restarts: number; cpu: string; memReq: string }
+/** `peak`: the pod's highest CPU use in the critical window, as % of its 1,000 mCores limit. */
+export type Pod = { name: string; status: Status; node: string; age: string; restarts: number; cpu: string; memReq: string; peak?: number }
 const tone: Record<Status, Tone> = { Failed: 'red', Pending: 'orange', Running: 'green' }
-// The pods listed in the Make file's metrics drawer.
-const pods: Pod[] = ([
-  ['currencyservice-5fcccf7b7c-5ztfw', 'Failed', 'ip-10-0-12-48', '7d', 7, '20 mCore', '180 MiB'], ['orders-worker-8f9a2c1b4d-3xkz7', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'],
-  ['orders-worker-9c2b3e4f5g-6ym8n', 'Running', 'ip-10-0-14-73', '5w 2d', 1, '80 mCore', '180 MiB'], ['orders-worker-7d8e9f0g1h-2zp4m', 'Running', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '100 mCore'],
-  ['paymentservice-6a7b8c9d0e-1wq5l', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'], ['productcatalog-3d4e5f6g7h-8xr9k', 'Failed', 'ip-10-0-12-48', '7d', 7, '20 mCore', '180 MiB'],
-  ['recommendationservice-2c3d4e5f-6ys0j', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'], ['shippingservice-1b2c3d4e5f-7zt1i', 'Running', 'ip-10-0-14-73', '5w 2d', 1, '80 mCore', '180 MiB'],
-  ['checkoutservice-0a1b2c3d4e-5wu2h', 'Running', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '100 mCore'], ['adservice-9z8y7x6w5v-4tv3g', 'Pending', 'ip-10-0-12-48', '4d 4h', 1, '20 mCore', '180 MiB'],
-] as const).map(([name, status, node, age, restarts, cpu, memReq]): Pod => ({ name, status, node: `${node}.us-east-2.compute.internal`, age, restarts, cpu, memReq }))
 
-const wave = [36, 37, 38, 39, 38, 36, 34, 35, 36, 37, 38, 39, 40, 40.5, 41]
-const cpu: Series[] = ['green-500', 'cyan-500', 'blue-500', 'purple-600', 'magenta-500'].map((c, i) => ({ name: `orders-worker… ${i + 1}`, label: 'orders-worker…  50 mcores', color: `var(--c-${c})`, values: shift(wave, i * 1.6 - (i ? 0 : 3)) }))
-const days = ['06/16', '06/18', '06/21'].map((label, i) => ({ at: i / 2, label }))
+/** The 6 orders-api pods of the incident (the same pods the errors and logs name). 5 of them pass the 90% CPU policy at 07:05–07:07. */
+const PEAKS = [94, 93, 95, 91, 92, 84]
+const NODES = ['ip-10-0-12-48', 'ip-10-0-14-73', 'ip-10-0-12-48', 'ip-10-0-16-21', 'ip-10-0-14-73', 'ip-10-0-16-21']
+const pods: Pod[] = PODS.map((name, i) => ({ name, status: 'Running', node: `${NODES[i]}.eu-west-1.compute.internal`, age: '11m', restarts: 0, cpu: `${PEAKS[i] * 10} mCores`, memReq: '512 MiB', peak: PEAKS[i] }))
+const LIMIT = 90
+/** Each container of a pod: the app takes nearly all of the CPU, the sidecar a little. */
+const containersOf = (p: Pod) => [{ name: 'orders-api', cpu: (p.peak ?? 0) * 10 - 38, mem: 371 }, { name: 'istio-proxy', cpu: 38, mem: 41 }]
+
+/** Per minute, 07:00–07:15: steady, climbing after the 07:04 deploy, flat at the peak while Redis refuses clients, back down after the 07:07 rollback. */
+const shape = [0.43, 0.42, 0.44, 0.43, 0.72, 1, 1, 0.58, 0.44, 0.43, 0.42, 0.44, 0.43, 0.42, 0.43, 0.44]
+const COLORS = ['green-500', 'cyan-500', 'blue-500', 'purple-600', 'magenta-500', 'yellow-500']
+const cpu: Series[] = pods.map((p, i) => ({ name: p.name, label: `…${p.name.slice(-5)}  ${p.peak}%`, color: `var(--c-${COLORS[i]})`, values: shape.map((f, m) => +(f * p.peak! + ((m + i) % 3) - 1).toFixed(1)) }))
+const threshold: Series = { name: 'Policy: CPU above 90%', color: 'var(--status-critical)', dashed: true, values: Array(16).fill(LIMIT) }
+
+type Row = { pod: Pod; container?: { name: string; cpu: number; mem: number } }
 
 function PodsCpu() {
   const { open } = useDrawer()
-  const [draft, setDraft] = useState(''), [q, setQ] = useState('')
+  const [q, setQ] = useState(''), [overview, setOverview] = useState(true), [grouped, setGrouped] = useState(true)
+  const [expanded, setExpanded] = useState<string[]>([])
   const legend = useLegend(cpu)
-  const columns: Column<Pod>[] = [
-    { key: 'name', header: 'Name', width: 250, render: r => <span className="truncate" title={r.name}>{r.name}</span> },
-    { key: 'status', header: 'Status', width: 90, render: r => <Tag tone={tone[r.status]}>{r.status}</Tag> },
-    { key: 'node', header: 'Node', width: 140, render: r => <span className="truncate method-path" title={r.node}>{r.node}</span> },
-    { key: 'age', header: 'Age', width: 70, render: r => r.age },
-    { key: 'restarts', header: 'Restarts', align: 'right', width: 80, render: r => r.restarts },
-    { key: 'cpu', header: <Title info>CPU</Title>, align: 'right', width: 90, render: r => r.cpu },
-    { key: 'cpuReq', header: <Title info>CPU requests</Title>, align: 'right', width: 110, render: () => '400 mCore' },
-    { key: 'memReq', header: 'Memory requests', align: 'right', width: 120, render: r => r.memReq },
-    { key: 'mem', header: <Title info>Memory usage</Title>, align: 'right', width: 120, render: () => '256 MiB' },
-    { key: 'containers', header: 'Containers', align: 'right', width: 90, render: () => 3 },
-  ]
   const match = q.trim().toLowerCase()
+  const shown = pods.filter(p => !match || `${p.name} ${p.node}`.toLowerCase().includes(match))
+  const rows: Row[] = grouped
+    ? shown.flatMap(pod => [{ pod }, ...(expanded.includes(pod.name) ? containersOf(pod).map(container => ({ pod, container })) : [])])
+    : shown.flatMap(pod => containersOf(pod).map(container => ({ pod, container })))
+  const toggle = (name: string) => setExpanded(e => e.includes(name) ? e.filter(n => n !== name) : [...e, name])
+  const high = (p: Pod) => (p.peak ?? 0) > LIMIT
+  const columns: Column<Row>[] = [
+    { key: 'name', header: grouped ? 'Pod' : 'Container', width: 290, render: ({ pod, container }) => container
+      ? <span className={grouped ? 'pod-container' : undefined} title={`${pod.name}/${container.name}`}>{grouped ? container.name : `${pod.name}/${container.name}`}</span>
+      : <span className="row pod-name">
+          <IconButton icon={expanded.includes(pod.name) ? ChevronDown : ChevronRight} label={`${expanded.includes(pod.name) ? 'Hide' : 'Show'} containers of ${pod.name}`} size={14} onClick={e => { e.stopPropagation(); toggle(pod.name) }} />
+          <span className="truncate" title={pod.name}>{pod.name}</span><Count>2</Count>
+        </span> },
+    { key: 'health', header: 'Health', width: 100, render: ({ pod, container }) => container ? null : <HealthTag value={high(pod) ? 'Critical' : 'Healthy'} /> },
+    { key: 'status', header: 'Status', width: 90, render: ({ pod, container }) => container ? <Tag tone="green">Running</Tag> : <span className="row"><Tag tone={tone[pod.status]}>2</Tag></span> },
+    { key: 'node', header: 'Node', width: 130, render: ({ pod }) => <Tag>{pod.node.split('.')[0]}</Tag> },
+    { key: 'restarts', header: 'Restarts', align: 'right', width: 80, render: ({ pod }) => pod.restarts },
+    { key: 'cpu', header: <Title info>CPU (peak)</Title>, align: 'right', width: 120, render: ({ pod, container }) => <code className={!container && high(pod) ? 'is-critical-text' : undefined}>{container ? container.cpu : pod.peak! * 10} mCores</code> },
+    { key: 'limit', header: 'CPU limits', align: 'right', width: 110, render: ({ container }) => <code>{container ? (container.name === 'istio-proxy' ? 100 : 900) : 1000} mCores</code> },
+    { key: 'mem', header: 'Memory', align: 'right', width: 100, render: ({ container }) => <code>{container ? container.mem : 412} MiB</code> },
+  ]
   return (
     <>
       <DrawerHeader title="Pods CPU utilization" chips={<><span className="title is-regular">Health:</span><HealthTag value="Critical" /></>}>
-        <div className="meta"><span>Environments<b>Production, staging</b></span></div>
+        <div className="meta"><span>Cluster<b>prod-eu</b></span><span>Namespace<b>orders</b></span><span>Deployment<b>orders-api</b></span></div>
       </DrawerHeader>
       <div className="drawer-body">
-        <Panel>
-          <div className="row is-between"><Title>Infrastructure monitoring</Title><Button variant="link" icon={ExternalLink}>View on the pods page</Button></div>
-          <form className="row" onSubmit={e => { e.preventDefault(); setQ(draft) }}>
-            <SearchInput value={draft} onChange={v => { setDraft(v); if (!v) setQ('') }} placeholder="Search pods, nodes, workloads…" width="100%" />
-            <Button type="submit" variant="primary" icon={Search}>Search</Button>
-          </form>
-          <Card header={<Title info>CPU utilization</Title>}>
-            <div className="chart-with-side is-narrow">
-              <TimeChart label="CPU utilization by pod" series={legend.visible} xTicks={days} yTicks={ticks({ '25 mcores': 25, '50 mcores': 50 })} yMin={20} yMax={50} format={v => `${v.toFixed(1)} mcores`} sync="pods-cpu" />
-              <Legend vertical title="Pod name · CPU" items={cpu} {...legend} />
-            </div>
-          </Card>
-        </Panel>
         <Card flush>
-          <Toolbar end={<div className="query-row"><Title icon={Split}>Grouped by</Title><IconButton icon={Plus} label="Add grouping" size={14} /></div>}><Title>Pods</Title><Count>21</Count></Toolbar>
-          <DataTable label="Pods" columns={columns} rows={pods.filter(p => !match || `${p.name} ${p.node} ${p.status}`.toLowerCase().includes(match))} rowKey={r => r.name} minWidth={1100}
-            onRowClick={p => open(podTab(p), { replace: true })} rowLabel={p => `Open pod ${p.name}`} empty="No pods match your search" />
+          <Toolbar end={
+            <div className="query-row">
+              <Title icon={Split}>Grouped by</Title>
+              {grouped ? <QueryChip parts={[{ text: 'Pod', kind: 'value' }]} onRemove={() => setGrouped(false)} /> : null}
+              <IconButton icon={Plus} label="Group by pod" size={14} disabled={grouped} onClick={() => setGrouped(true)} />
+            </div>}>
+            <Title>{grouped ? 'Pods' : 'Containers'}</Title><Count>{grouped ? shown.length : shown.length * 2}</Count>
+            <SearchInput value={q} onChange={setQ} placeholder="Search pods, nodes…" width={260} />
+          </Toolbar>
+          <div className="explorer-overview">
+            <button type="button" aria-expanded={overview} onClick={() => setOverview(!overview)}>{overview ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}<Title>Overview</Title></button>
+            {overview && (
+              <Card header={<Title info>CPU utilization · % of limit</Title>}>
+                <div className="chart-with-side is-narrow">
+                  <TimeChart label="CPU utilization by pod" series={[...legend.visible, threshold]} xTicks={TIME} yTicks={ticks({ '0%': 0, '50%': 50, '100%': 100 })} yMax={105}
+                    format={v => `${v.toFixed(0)}%`} deployAt={DEPLOY} rollbackAt={ROLLBACK} health={HEALTH_STRIP} sync="pods-cpu" />
+                  <Legend vertical title="Pod · peak CPU" items={cpu} {...legend} />
+                </div>
+              </Card>
+            )}
+          </div>
+          <DataTable label={grouped ? 'Pods' : 'Containers'} columns={columns} rows={rows} rowKey={r => `${r.pod.name}/${r.container?.name ?? ''}`} minWidth={1000}
+            onRowClick={r => open(podTab(r.pod), { replace: true })} rowLabel={r => `Open pod ${r.pod.name}`} empty="No pods match your search" />
         </Card>
       </div>
     </>
@@ -75,7 +98,7 @@ function PodsCpu() {
 }
 
 const NAV = ([['Overview', PanelsTopLeft], ['Details', List], ['Relationships', Boxes], ['Logs', Logs], ['Metrics', Activity], ['Traces', Workflow], ['Events', CalendarClock], ['Configuration', CodeXml]] as const).map(([title, icon]) => ({ id: title, title, icon }))
-const t = [{ at: 0, label: '11:35:00' }, { at: .5, label: '11:40:00' }, { at: 1, label: '11:45:00' }]
+const t = TIME
 const memory: Series[] = [
   { name: 'Memory usage', color: 'var(--series-3)', values: [100, 102, 99, 100, 101, 102, 100, 99, 100, 101, 100, 102] },
   { name: 'Memory limits', color: 'var(--c-green-500)', dashed: true, values: Array(12).fill(143) },
@@ -99,7 +122,7 @@ function PodDetails({ pod }: { pod: Pod }) {
   return (
     <>
       <DrawerHeader icon={<Boxes size={16} aria-hidden />} title={<><span className="is-regular">Pods /</span> {pod.name}</>} chips={<Tag tone={tone[pod.status]}>{pod.status.toUpperCase()}</Tag>}>
-        <div className="meta"><span>UID<b>d4775b9a-b230-4f22-b5fe-7b9617cf788</b></span><span>Cluster<b>onlineboutique</b></span><span>Namespace<b>default</b></span><span>Node<b>{pod.node}</b></span></div>
+        <div className="meta"><span>UID<b>d4775b9a-b230-4f22-b5fe-7b9617cf788</b></span><span>Cluster<b>prod-eu</b></span><span>Namespace<b>orders</b></span><span>Node<b>{pod.node}</b></span></div>
       </DrawerHeader>
       <div className="drawer-split">
         <SideNav items={NAV} active={section} onSelect={setSection} />
