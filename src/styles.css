@@ -432,3 +432,22 @@ table.is-fit td .truncate { display: block; }
 
 .chart-tip-deploy { border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding-top: 4px; margin-top: 2px; }
 .chart-tip i.is-deploy { width: 7px; height: 7px; border-radius: 1px; background: var(--marker); transform: rotate(45deg); }
+
+/* Dependencies: simple map like the Coralogix Analyze dependency map */
+.split.has-dep-map { grid-template-columns: minmax(300px, 2fr) minmax(500px, 3fr); }
+.dep-map { position: relative; overflow: hidden; border-left: 1px solid var(--border-subtle); background: var(--surface-card); }
+.dep-lines { position: absolute; inset: 0; }
+.dep-lines path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.dep-lines text { font-size: 11px; fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-card); stroke-width: 6px; stroke-linejoin: round; }
+.dep-node { position: absolute; display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--surface-card); border: 1px solid var(--border-strong); border-radius: var(--r-lg); }
+.dep-node.is-current { border-color: var(--border-interactive); }
+.dep-node-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-lg); background: var(--chip); }
+.dep-node-text { display: flex; flex-direction: column; min-width: 0; color: var(--text-secondary); line-height: 18px; }
+.dep-node-text strong { color: var(--text-primary); font-weight: 600; }
+.dep-node-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.dep-more { position: absolute; text-align: center; color: var(--text-secondary); }
+.dep-tools { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; padding: 2px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--r-md); }
+
+.volume-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; width: 100%; }
+.volume-bar { width: 64px; height: 3px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; }
+.volume-bar i { display: block; height: 100%; background: var(--border-interactive); }
