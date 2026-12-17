@@ -8,7 +8,7 @@ import { Tag, type Tone } from '../components/tags'
 
 type Status = 'Breached' | 'Critical' | 'Warning' | 'OK'
 const color: Record<Status, string> = { Breached: 'var(--status-breached)', Critical: 'var(--status-severe)', Warning: 'var(--status-warning)', OK: 'var(--status-ok)' }
-const tone: Record<Status, Tone> = { Breached: 'red', Critical: 'orange', Warning: 'yellow', OK: 'green' }
+const tone: Record<Status, Tone> = { Breached: 'red', Critical: 'red', Warning: 'orange', OK: 'green' }
 const days = [[14, 11, 11, 19], [8, 10, 6, 8], [4, 4, 3, 3], [13, 12, 7, 5], [4, 4, 6, 6], [0, 0, 0, 6], [16, 13, 11, 14], [7, 8, 7, 6], [15, 12, 13, 12], [9, 8, 6, 7], [16, 13, 11, 13], [9, 11, 6, 6], [14, 11, 14, 17], [5, 3, 2, 2]]
 const order: Status[] = ['Breached', 'Critical', 'Warning', 'OK']
 const series: Series[] = [...order].reverse().map(s => ({ name: s, color: color[s], values: days.map(d => d[order.indexOf(s)]) }))
