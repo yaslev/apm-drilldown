@@ -7,6 +7,7 @@ export type Operation = { name: string; method?: 'Get'; weight: number; color: s
 /** One occurrence. `time` is the clock time (HH:MM:SS.mmm) on RANGE_DATE; show it with `stamp`. */
 export type SpanRow = { time: string; operation: string; method?: 'Get'; application: string; pod: string; duration: string; message: string; traceId: string }
 export type ErrorGroup = {
+  /** `first` and `last` are worked out from the spans once every occurrence is generated (see the end of this file). */
   name: string; title: string; share: number; p95: string; first: string; last: string
   operations: Operation[]; spans: SpanRow[]
 }
@@ -84,3 +85,36 @@ export const rateIn = (w?: Window) => +(errorsIn(w) / requestsIn(w) * 100).toFix
 /** Minutes since 07:00 of a span time like "12/17/2026 07:05:25.208". */
 const minuteOf = (time: string) => { const [, h, m, sec] = time.match(/(\d\d):(\d\d):(\d\d(?:\.\d+)?)/)!; return (+h - 7) * 60 + +m + +sec / 60 }
 export const spansIn = (g: ErrorGroup, w?: Window) => w ? g.spans.filter(s => { const m = minuteOf(s.time) / N; return m >= w.from && m < w.to }) : g.spans
+
+/* Every occurrence, not a sample: the count in the Overview, the chart and the table are the same errors.
+   Each minute's errors per operation (perOperation) become that many spans, spread over the minute. The hand-written
+   spans above (the ones the logs tell a story about) take the place of one generated span in their minute, so counts
+   stay exact. Rollback completes at 07:07:08, so the last minute's errors fall in its first 8 seconds. */
+const rand = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+const clock = (minute: number, sec: number) => `07:${String(minute).padStart(2, '0')}:${sec.toFixed(3).padStart(6, '0')}`
+const ms = (v: number) => `${v.toFixed(2)}ms`, s2 = (v: number) => `${v.toFixed(2)}s`
+function occurrence(g: ErrorGroup, op: Operation, minute: number, r: () => number): Omit<SpanRow, 'time'> {
+  const early = minute === 4, pod = Math.floor(r() * PODS.length)
+  const base = { operation: op.name, method: op.method, application: 'orders-api', pod: PODS[pod] }
+  if (g.name !== 'Empty Status Code') return { ...base, duration: early ? s2(1.8 + r() * 0.5) : s2(1 + r() * 3.66), message: early ? TIMEOUT : EMPTY, traceId: '' }
+  if (op.name === 'GET /healthz') return { ...base, duration: '2.00s', message: HEALTHZ, traceId: '' }
+  if (op.name === 'SELECT') return { ...base, duration: s2(8 + r() * 1.62), message: FALLBACK, traceId: '' }
+  if (early && op.name === 'redis.client') return { ...base, duration: '2.00s', message: TIMEOUT, traceId: '' }
+  return { ...base, duration: ms(0.8 + r() * 0.6), message: MAXCLIENTS, traceId: '' }
+}
+for (const [gi, g] of errorGroups.entries()) {
+  const r = rand(gi + 7), written = [...g.spans], all: SpanRow[] = []
+  for (const op of perOperation(g)) op.values.forEach((n, minute) => {
+    const from = minute === 4 ? (gi ? 55 : 22) : 0, to = minute === 7 ? 8 : 60
+    for (let k = 0; k < n; k++) {
+      const time = clock(minute, from + ((k + r()) / n) * (to - from))
+      const mine = written.findIndex(w => w.operation === op.name && Math.floor(minuteOf(w.time)) === minute)
+      if (mine >= 0) { all.push(written[mine]); written.splice(mine, 1); continue }
+      const o = occurrence(g, op, minute, r)
+      all.push({ ...o, time, traceId: traceOf(time, o.operation) })
+    }
+  })
+  g.spans = all.sort((a, b) => b.time.localeCompare(a.time))
+  g.last = g.spans[0].time.slice(0, 8)
+  g.first = g.spans[g.spans.length - 1].time.slice(0, 8)
+}

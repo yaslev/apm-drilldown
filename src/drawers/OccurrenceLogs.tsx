@@ -51,7 +51,8 @@ function trace(o: SpanRow): Line[] {
     line(0, 'ERROR', 'redis.client', `${o.message} (connected_clients=8,9${String(t % 100).padStart(2, '0')})`, true),
     line(2, 'ERROR', 'http', 'GET /api/v2/orders/o-41872 failed: empty response from cache layer'),
   ]
-  if (o.operation === 'redis.client') return [
+  // SET and ping are cache calls too: refused the same way.
+  if (['redis.client', 'SET', 'ping'].includes(o.operation)) return [
     line(-58, 'INFO', 'http', 'GET /api/v2/orders/o-77120 received'),
     line(-2, 'INFO', 'redis.client', 'opening new connection to session-cache:6379'),
     refused(0),

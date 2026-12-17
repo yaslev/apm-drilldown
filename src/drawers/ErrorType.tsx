@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { SearchInput, Select, Title } from '../components/controls'
-import { DataTable, MetricTile, type Column } from '../components/data'
+import { DataTable, MetricTile, Pagination, type Column } from '../components/data'
 import { DrawerHeader, useDrawer, type DrawerTab } from '../components/Drawer'
 import { Card, Grid, Panel, Toolbar } from '../components/layout'
 import { Count, MethodTag } from '../components/tags'
@@ -15,8 +15,9 @@ type Focus = { from: number; to: number; label?: string }
 export const errorTypeTab = (name: string, focus?: Focus): DrawerTab => ({ id: `error-${name}`, title: findGroup(name).title, body: <ErrorType group={findGroup(name)} focus={focus} /> })
 
 const fmt = (n: number) => n.toLocaleString('en-US')
-const columns = (g: ErrorGroup): Column<SpanRow>[] => [
-  { key: 'i', header: '#', width: 36, render: (_, i) => i + 1 },
+const PAGE = 50
+const columns = (g: ErrorGroup, offset: number): Column<SpanRow>[] => [
+  { key: 'i', header: '#', width: 44, render: (_, i) => offset + i + 1 },
   { key: 'time', header: 'Timestamp', width: 170, render: r => <span className="nowrap">{stamp(r.time)}</span> },
   ...(g.operations.some(o => o.method) ? [{ key: 'method', header: 'Method', width: 70, render: (r: SpanRow) => r.method ? <MethodTag method={r.method} /> : '-' }] : []),
   { key: 'op', header: 'Operation', render: r => <strong className="truncate" title={r.operation}>{r.operation}</strong> },
@@ -29,6 +30,7 @@ const columns = (g: ErrorGroup): Column<SpanRow>[] => [
 function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
   const [q, setQ] = useState(''), [method, setMethod] = useState('Select an option'), [operation, setOperation] = useState('Select an option'), [order, setOrder] = useState('Latest')
   const { openTab } = useDrawer()
+  const [page, setPage] = useState(1)
   // Same window as the level above: count, chart and occurrences are only for those minutes.
   const axis = windowAxis(focus)
   const ops: Series[] = perOperation(group).map(o => ({ ...o, values: axis.cut(o.values) }))
@@ -38,6 +40,8 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
   const rows = spansIn(group, focus)
     .filter(s => (operation === 'Select an option' || s.operation === operation) && `${s.operation} ${s.message}`.toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => order === 'Latest' ? b.time.localeCompare(a.time) : a.time.localeCompare(b.time))
+  // Every occurrence is listed, PAGE to a page, so the table holds as many errors as the count says.
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)), at = Math.min(page, pages), offset = (at - 1) * PAGE
   return (
     <>
       <DrawerHeader title={group.title} range={focus ? rangeOf(focus) : undefined}
@@ -56,9 +60,10 @@ function ErrorType({ group, focus }: { group: ErrorGroup; focus?: Focus }) {
           </Card>
         </Panel>
         <Card flush fill>
-          <Toolbar end={<Select variant="field" label="Filter by" value={order} options={['Latest', 'Oldest']} onChange={setOrder} />}><Title>Errors</Title><Count>{fmt(countIn(group, focus))}</Count><SearchInput value={q} onChange={setQ} placeholder="Search" width={300} /></Toolbar>
-          <DataTable label="Error spans" columns={columns(group)} rows={rows} rowKey={(r, i) => `${r.time}-${i}`} fit minWidth={860} empty="No errors match your search"
+          <Toolbar end={<Select variant="field" label="Filter by" value={order} options={['Latest', 'Oldest']} onChange={setOrder} />}><Title>Errors</Title><Count>{fmt(rows.length)}</Count><SearchInput value={q} onChange={v => { setQ(v); setPage(1) }} placeholder="Search" width={300} /></Toolbar>
+          <DataTable label="Error spans" columns={columns(group, offset)} rows={rows.slice(offset, offset + PAGE)} rowKey={(r, i) => `${r.time}-${i}`} fit minWidth={860} empty="No errors match your search"
             onRowClick={r => openTab(logsTab(r, focus))} rowLabel={r => `Open logs for ${r.operation} at ${stamp(r.time)}`} />
+          <Pagination text={rows.length ? `${fmt(offset + 1)} – ${fmt(Math.min(offset + PAGE, rows.length))} of ${fmt(rows.length)}` : '0 of 0'} page={at} pages={pages} onPage={setPage} />
         </Card>
       </div>
     </>
