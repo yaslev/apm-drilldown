@@ -548,3 +548,4 @@ table.is-fit td .truncate { display: block; }
 /* Log messages wrap like the error type's messages; the "Failed here" tag stays on the first line. */
 .drawer td .log-message { white-space: normal; }
 .log-root.log-message { align-items: center; }
+.log-callout-title { display: flex; align-items: center; gap: 8px; }
