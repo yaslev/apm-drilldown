@@ -521,3 +521,7 @@ table.is-fit td .truncate { display: block; }
 #transactions .legend:not(.is-vertical)::-webkit-scrollbar { display: none; }
 .grid:has(> .metric-tile) { gap: 8px; } /* rows of metric tiles sit 8px apart */
 .timeline-track > .health-strip .health-tip { bottom: auto; top: calc(100% + 8px); } /* the Policy row is near the top of the timeline: open below */
+/* Hovering a warning or critical stretch on the health strip shades the same stretch across the chart. */
+.chart-health-band { pointer-events: none; fill-opacity: .14; }
+.chart-health-band.is-critical { fill: var(--status-critical); }
+.chart-health-band.is-warning { fill: var(--status-warning); }

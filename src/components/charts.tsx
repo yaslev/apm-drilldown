@@ -63,6 +63,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
   const [ref, width] = useWidth()
   const [position, setPosition] = useSyncedHover(categories ? undefined : sync)
   const [hovered, setHovered] = useState(false)
+  const [stripSpan, setStripSpan] = useState<HealthSpan | null>(null)
   const left = Math.max(...yTicks.map(t => t.label.length)) * 6.2 + 12
   const right = 10, top = 24, strip = health ? 26 : 0, bottom = 22 + strip
   const w = Math.max(width - left - right, 1), h = height - top - bottom
@@ -92,6 +93,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
     <div className={`chart${onPick && hover !== null && canPick(hover) ? ' is-pickable' : ''}`} ref={ref} style={{ height }} onClick={() => onPick && hover !== null && canPick(hover) && onPick(hover)} onPointerMove={e => at(e.clientX)} onPointerLeave={() => { setHovered(false); setPosition(null) }}>
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label={label}>
+          {stripSpan && <rect className={`chart-health-band is-${stripSpan.level.toLowerCase()}`} x={left + stripSpan.from * w} y={top} width={(stripSpan.to - stripSpan.from) * w} height={h} />}
           {highlight && <g className="chart-highlight"><rect x={left + highlight.from * w} y={top} width={Math.max((highlight.to - highlight.from) * w, 2)} height={h} /><title>{highlight.label}</title></g>}
           {yTicks.map(t => <g key={t.label}><line className="gridline" x1={left} x2={left + w} y1={y(t.at)} y2={y(t.at)} /><text x={left - 8} y={y(t.at) + 4} textAnchor="end">{t.label}</text></g>)}
           {bar && Array.from({ length: n }, (_, i) => {
@@ -117,7 +119,7 @@ export function TimeChart({ label, type = 'line', series, xTicks, yTicks, yMax, 
           {deployAt !== undefined && <DeployMarker x={left + deployAt * w} height={top + h + strip} />}
         </svg>
       )}
-      {health && width > 0 && <HealthStrip spans={health} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
+      {health && width > 0 && <HealthStrip spans={health} onSpan={setStripSpan} describe={describeSpan} style={{ position: 'absolute', left, width: w, top: top + h + 14 }} />}
       {hovered && hover !== null && named.length > 0 && (
         <div className="chart-tip" style={tipLeft > width / 2 ? { right: width - tipLeft + 10 } : { left: tipLeft + 10 }}>
           {heading && <strong>{heading}</strong>}

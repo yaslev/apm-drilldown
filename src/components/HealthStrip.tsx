@@ -11,23 +11,27 @@ type Props = {
   spans: HealthSpan[]; label?: string; describe?: (s: HealthSpan) => string; className?: string; style?: CSSProperties
   /** What the hover says about a 0–1 position. Defaults to the service's health at that moment. */
   momentAt?: (at: number) => HealthMoment
+  /** Tells the parent which warning or critical stretch is under the pointer (null when none), so a chart can shade it. */
+  onSpan?: (span: HealthSpan | null) => void
 }
 /** The health strip, one component everywhere (under every chart and as the Policy row of the Health timeline):
     a thermometer, then a grey track with the warning and critical stretches. Hovering it, thermometer included,
     shows the health of the system at that moment: its level, the stretch it belongs to and every policy's value. */
-export function HealthStrip({ spans, label = 'Health over time', describe, className, style, momentAt = healthAt }: Props) {
+export function HealthStrip({ spans, label = 'Health over time', describe, className, style, momentAt = healthAt, onSpan }: Props) {
   const bad = spans.filter(s => s.level !== 'Healthy')
   const track = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<{ x: number; moment: HealthMoment } | null>(null)
   const move = (clientX: number) => {
     const r = track.current!.getBoundingClientRect(), x = Math.min(Math.max(clientX - r.left, 0), r.width)
-    setHover({ x, moment: momentAt(r.width ? x / r.width : 0) })
+    const f = r.width ? x / r.width : 0
+    setHover({ x, moment: momentAt(f) })
+    onSpan?.(bad.find(s => f >= s.from && f < s.to) ?? null)
   }
   const m = hover?.moment
   return (
     <div className={`health-strip${className ? ` ${className}` : ''}`} style={style} role="img"
       aria-label={describe && bad.length ? `${label}: ${bad.map(describe).join(', ')}` : label}
-      onPointerMove={e => move(e.clientX)} onPointerLeave={() => setHover(null)}>
+      onPointerMove={e => move(e.clientX)} onPointerLeave={() => { setHover(null); onSpan?.(null) }}>
       <Thermometer size={14} className="strip-icon" aria-hidden />
       <div className="health-strip-track" ref={track}>
         {bad.map((s, i) => <i key={i} style={{ left: `${s.from * 100}%`, width: `${(s.to - s.from) * 100}%`, background: healthColor[s.level] }} />)}
