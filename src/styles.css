@@ -545,3 +545,6 @@ table.is-fit td .truncate { display: block; }
 .legend.is-vertical > * { align-items: flex-start; }
 .legend.is-vertical > * > i { margin-top: 5px; }
 .legend.is-vertical > label > input { margin-top: 3px; }
+/* Log messages wrap like the error type's messages; the "Failed here" tag stays on the first line. */
+.drawer td .log-message { white-space: normal; }
+.log-root.log-message { align-items: flex-start; }

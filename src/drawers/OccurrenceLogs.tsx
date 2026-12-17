@@ -91,7 +91,8 @@ const columns = (pod: string, picked: number | null): Column<Line>[] => [
   { key: 'pod', header: 'Pod', width: 210, render: () => <code className="truncate" title={pod}>{pod}</code> },
   { key: 'log', header: 'Logger', width: 120, render: l => <code>{l.logger}</code> },
   { key: 'trace', header: 'Trace ID', width: 140, render: l => <code className="truncate" title={l.traceId}>{l.traceId}</code> },
-  { key: 'msg', header: 'Message', render: l => <span className={l.root || l.ms === picked ? 'log-root' : undefined}>{l.root && <Tag tone="red">Failed here</Tag>}{l.message}</span> },
+  // Same style as the error type's Message column: ERROR lines in red, every message wraps instead of being cut.
+  { key: 'msg', header: 'Message', render: l => <span className={[l.root || l.ms === picked ? 'log-root' : '', 'log-message'].join(' ')}>{l.root && <Tag tone="red">Failed here</Tag>}<span className={l.level === 'ERROR' ? 'error-message' : undefined}>{l.message}</span></span> },
 ]
 
 function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?: Window & { label?: string } }) {
