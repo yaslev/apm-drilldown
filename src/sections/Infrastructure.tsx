@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, ChartPie, ChevronDown, ChevronRight, Columns3, ExternalLink, Hexagon, Maximize, Plus, ShipWheel, Split, XCircle } from 'lucide-react'
+import { Activity, ChartPie, ChevronDown, ChevronRight, Columns3, Hexagon, Maximize, Plus, ShipWheel, Split, XCircle } from 'lucide-react'
 import { Legend, Sparkline, useLegend, type Series } from '../components/charts'
 import { Button, IconButton, Select, Title } from '../components/controls'
 import { DataTable, Pagination, type Column } from '../components/data'
@@ -136,8 +136,7 @@ export function Infrastructure() {
   ]
   return (
     <>
-      <div className="row is-end"><Button variant="link" icon={ExternalLink}>Go to Infrastructure Explorer</Button></div>
-      {/* The three overview charts sit on the grey panel, like the Errors chart, with no title and no fold (Yasmin removed both, and Show Dimensions). */}
+      {/* The three overview charts sit on the grey panel, like the Errors chart, with no title and no fold (Yasmin removed both, Show Dimensions and Go to Infrastructure Explorer). */}
       <Panel>
         <Grid min={260}>
           <Card header={<Title icon={Activity} info>Health Distribution</Title>} actions={<><IconButton icon={Maximize} label="Expand Health Distribution" size={14} /><Select label="Health Distribution by" value="Type" options={['Type']} /></>}><HealthDistribution /></Card>
