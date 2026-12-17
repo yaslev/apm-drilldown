@@ -18,7 +18,7 @@ export const Methods: Story = { render: () => <div className="row"><MethodTag me
 export const QueryChips: Story = {
   render: function Render() {
     const [on, setOn] = useState(true)
-    return <div className="row">{on && <QueryChip draggable parts={[{ text: 'Pod', kind: 'key' }, { text: '=', kind: 'op' }, { text: 'Value,Value', kind: 'value' }]} onRemove={() => setOn(false)} />}<QueryChip parts={[{ text: 'Cluster', kind: 'label' }]} onRemove={() => {}} /><QueryChip parts={[{ text: '{{Aggregation}}', kind: 'function' }, { text: '{{Key}}', kind: 'field' }]} /></div>
+    return <div className="row">{on && <QueryChip draggable parts={[{ text: 'Pod', kind: 'key' }, { text: '=', kind: 'op' }, { text: 'blueptints-sink-api', kind: 'value' }]} onRemove={() => setOn(false)} />}<QueryChip parts={[{ text: 'Cluster', kind: 'label' }]} onRemove={() => {}} /><QueryChip parts={[{ text: '{{Aggregation}}', kind: 'function' }, { text: '{{Key}}', kind: 'field' }]} /></div>
   },
 }
 export const FilteredBy: Story = { render: () => <FilterBar /> }

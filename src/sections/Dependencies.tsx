@@ -25,7 +25,7 @@ const rows = ([
 type Node = { name: string; runtime: Runtime; health: Health; type: string; requests: string; latency?: string }
 // One request volume per row, used by both the list and the map, so the two always agree and no two services share a number.
 const volumes = [569, 571, 31, 1, 412, 96, 233, 27, 12, 845, 120, 64, 8, 3]
-const LATENCY: Record<string, string> = { powerSimulator: '3.23 s', postgres: '603 µs', stressTester: '6.5 ms', performanceEvaluator: '41 ms', capacityTester: '1.2 s', 'responseTimeCh…': '18 ms' }
+const LATENCY: Record<string, string> = { powerSimulator: '3.23s', postgres: '603µs', stressTester: '6.5ms', performanceEvaluator: '41ms', capacityTester: '1.2s', 'responseTimeCh…': '18ms' }
 const pick = (rel: 'Upstream' | 'Downstream') => rows.map((r, i) => ({ r, i })).filter(({ r }) => r.relation === rel)
 const sideNodes = (rel: 'Upstream' | 'Downstream'): Node[] => pick(rel).slice(0, 3).map(({ r, i }) => ({ ...r, requests: `${volumes[i]} ${volumes[i] === 1 ? 'request' : 'requests'}`, latency: LATENCY[r.name] }))
 const upstream = sideNodes('Upstream'), downstream = sideNodes('Downstream')

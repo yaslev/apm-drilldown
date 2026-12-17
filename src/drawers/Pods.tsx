@@ -77,18 +77,18 @@ function PodsCpu() {
 const NAV = ([['Overview', PanelsTopLeft], ['Details', List], ['Relationships', Boxes], ['Logs', Logs], ['Metrics', Activity], ['Traces', Workflow], ['Events', CalendarClock], ['Configuration', CodeXml]] as const).map(([title, icon]) => ({ id: title, title, icon }))
 const t = [{ at: 0, label: '11:35:00' }, { at: .5, label: '11:40:00' }, { at: 1, label: '11:45:00' }]
 const memory: Series[] = [
-  { name: 'Memory usage', color: 'var(--c-blue-500)', values: [100, 102, 99, 100, 101, 102, 100, 99, 100, 101, 100, 102] },
+  { name: 'Memory usage', color: 'var(--series-3)', values: [100, 102, 99, 100, 101, 102, 100, 99, 100, 101, 100, 102] },
   { name: 'Memory limits', color: 'var(--c-green-500)', dashed: true, values: Array(12).fill(143) },
   { name: 'Memory requests', color: 'var(--c-cyan-400)', dashed: true, values: Array(12).fill(64) },
 ]
 const cpuPod: Series[] = [
-  { name: 'CPU usage', color: 'var(--c-blue-500)', values: [150, 160, 145, 150, 155, 148, 152, 140, 155, 150, 158, 150] },
+  { name: 'CPU usage', color: 'var(--series-3)', values: [150, 160, 145, 150, 155, 148, 152, 140, 155, 150, 158, 150] },
   { name: 'CPU requests', color: 'var(--c-green-500)', dashed: true, values: Array(12).fill(100) },
   { name: 'CPU limits', color: 'var(--c-cyan-700)', dashed: true, values: Array(12).fill(200) },
 ]
-const containers: Series[] = [{ name: 'Containers', color: 'var(--c-blue-500)', values: Array(12).fill(1) }]
+const containers: Series[] = [{ name: 'Containers', color: 'var(--series-3)', values: Array(12).fill(1) }]
 const network: Series[] = [
-  { name: 'Received', color: 'var(--c-blue-500)', values: [40, 52, 48, 60, 55, 50, 58, 62, 54, 49, 57, 61] },
+  { name: 'Received', color: 'var(--series-3)', values: [40, 52, 48, 60, 55, 50, 58, 62, 54, 49, 57, 61] },
   { name: 'Sent', color: 'var(--c-purple-400)', values: [20, 26, 22, 30, 28, 25, 27, 31, 26, 24, 29, 30] },
 ]
 
@@ -111,7 +111,7 @@ function PodDetails({ pod }: { pod: Pod }) {
                 <div className="live-tile"><span>Restarts</span><strong>{pod.restarts}</strong></div>
                 <div className="live-tile"><span>CPU</span><strong>152.3 mCores</strong><ProgressBar value={76} color="var(--status-severe)" label="CPU" /></div>
                 <div className="live-tile"><span>CPU requests</span><strong>100 mCores</strong></div>
-                <div className="live-tile"><span>Memory</span><strong>79.86 MiB</strong><ProgressBar value={62} color="var(--c-blue-500)" label="Memory" /></div>
+                <div className="live-tile"><span>Memory</span><strong>79.86 MiB</strong><ProgressBar value={62} color="var(--series-3)" label="Memory" /></div>
                 <div className="live-tile"><span>Memory requests</span><strong>64 MiB</strong></div>
                 <div className="live-tile"><span>Containers</span><strong>1</strong></div>
               </Grid>

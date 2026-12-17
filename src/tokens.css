@@ -57,7 +57,7 @@
 
   --c-cyan-400: #4dcde9; --c-cyan-500: #10bddb; --c-cyan-700: #00798d; --c-cyan-800: #025e6f;
   --c-red-300: #ff9a97;  --c-red-400: #ff7a7a;  --c-red-500: #d95256;  --c-red-600: #b53c41; --c-red-800: #902b30;
-  --c-pink-400: #ef4d7b; --c-pink-600: #be1c4a;
+  --c-pink-400: #ef4d7b; --c-pink-500: #f2667c; --c-pink-600: #bf1445;
   --c-orange-300: #ffa064; --c-orange-400: #f6883b; --c-orange-600: #cd6505;
   --c-yellow-400: #dfb546; --c-yellow-500: #d0a201;
   --c-green-400: #54d792; --c-green-500: #1bc87c; --c-green-600: #089f61;
@@ -65,6 +65,15 @@
   --c-purple-400: #a998fe; --c-purple-600: #6c5ab5;
   --c-magenta-200: #fecef8; --c-magenta-300: #fab1f3; --c-magenta-500: #e37edc; --c-magenta-700: #9c4396;
   --c-grey-500: #647590;
+
+  /* Chart series, read from the live APM charts (Dec 2026); the same in both themes, as on live.
+     Categorical order, as in live Latency (Avg, P75, P95, P99, P99.99, P99.99999) and Top 5 transactions. */
+  --series-1: var(--c-green-500); --series-2: var(--c-cyan-500); --series-3: var(--c-blue-400);
+  --series-4: var(--c-purple-400); --series-5: var(--c-magenta-500); --series-6: var(--c-red-400);
+  /* Error series: live API Errors and Number of errors charts use this red-pink family. */
+  --error-1: var(--c-pink-600); --error-2: var(--c-pink-400); --error-3: var(--c-pink-500);
+  /* Resource Breakdown pie, one colour per resource type, as on the live Resources tab. */
+  --breakdown-1: #3191fc; --breakdown-2: #55c6b2; --breakdown-3: #726dff; --breakdown-4: #21caef; --breakdown-5: #658bfb; --breakdown-6: #19bfa3;
 
   --shadow-menu: 0 8px 24px #171d2126;
   --shadow-tip: 0 4px 12px #171d211f;

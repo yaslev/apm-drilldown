@@ -26,7 +26,7 @@ const checks: PolicyCheck[] = [
 const main: TimelineRow[] = [
   { name: 'SLO', threshold: '≥ breached', events: ev([5.4, 'Critical'], [6.6, 'Critical']), chips: ['5 breached', '2 critical', '5 warning', '2 ok'], rule: '1 or more SLOs in violation' },
   { name: 'Incidents', threshold: 'No active P1/P2', events: ev([4.5, 'Warning'], [5.3, 'Critical']), value: '5' },
-  { name: 'P95 Latency', threshold: '> 450 µs', events: ev([4.4, 'Warning'], [5.6, 'Critical']), value: '450µs' },
+  { name: 'P95 Latency', threshold: '> 450µs', events: ev([4.4, 'Warning'], [5.6, 'Critical']), value: '450µs' },
   { name: 'Error rate', threshold: '> 5%', events: ev([4.7, 'Warning'], [5.2, 'Critical'], [6.4, 'Critical']), value: `${errorRate} %` },
   { name: 'CPU', threshold: '> 90%', events: ev([5.8, 'Critical']), value: '92%' },
   { name: 'Memory', threshold: '> 90%', events: [] },

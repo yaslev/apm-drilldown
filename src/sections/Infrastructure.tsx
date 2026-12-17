@@ -42,7 +42,7 @@ const countBy = <K extends string>(rs: Resource[], key: (r: Resource) => K) => r
 const cpuTrend = (i: number) => curve({ base: 0.35, peak: 0.85, n: 20, seed: i + 2, noise: 0.08 })
 const memTrend = (i: number) => curve({ base: 0.55, peak: 0.75, n: 20, seed: i + 9, noise: 0.03 })
 
-const palette = ['blue-500', 'cyan-500', 'purple-600', 'green-500', 'magenta-500', 'orange-400'].map(c => `var(--c-${c})`)
+const palette = [1, 2, 3, 4, 5, 6].map(i => `var(--breakdown-${i})`) // live Resource Breakdown colours, in type order
 const breakdown: Series[] = groups.map((g, i) => ({ name: g.type, color: palette[i], values: [g.resources.length] }))
 
 /** Health Distribution: one stacked bar per resource type (critical, healthy, unmonitored). */

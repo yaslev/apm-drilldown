@@ -13,15 +13,15 @@ import { errorBars, errorRate, successBars } from '../data/service'
 
 const k = (v: number) => `${(v).toFixed(1)}K`
 const throughput: Series[] = [
-  { name: 'Error', label: `${k(errorBars.reduce((a, b) => a + b, 0))} Error`, color: 'var(--status-critical)', values: errorBars },
+  { name: 'Error', label: `${k(errorBars.reduce((a, b) => a + b, 0))} Error`, color: 'var(--error-1)', values: errorBars },
   { name: 'Success', label: `${Math.round(successBars.reduce((a, b) => a + b, 0))}K Success`, color: 'var(--c-cyan-500)', values: successBars },
 ]
 const base = curve({ base: 1.7, peak: 4.6, seed: 2, noise: 0.07 })
 const latency: Series[] = [
-  { name: 'P99', color: 'var(--c-cyan-800)', values: base.map(v => +(v * 1.3).toFixed(2)) },
-  { name: 'P95', color: 'var(--c-cyan-700)', values: base.map(v => +(v * 1.12).toFixed(2)) },
-  { name: 'P75', color: 'var(--c-cyan-500)', values: base.map(v => +(v * .85).toFixed(2)) },
-  { name: 'Avg', color: 'var(--c-cyan-400)', values: base.map(v => +(v * .65).toFixed(2)) },
+  { name: 'P99', color: 'var(--series-4)', values: base.map(v => +(v * 1.3).toFixed(2)) },
+  { name: 'P95', color: 'var(--series-3)', values: base.map(v => +(v * 1.12).toFixed(2)) },
+  { name: 'P75', color: 'var(--series-2)', values: base.map(v => +(v * .85).toFixed(2)) },
+  { name: 'Avg', color: 'var(--series-1)', values: base.map(v => +(v * .65).toFixed(2)) },
 ]
 // 21 pods; a third crash in the critical minutes and come back by 07:09.
 const pods: Series[] = [{ name: 'Running pods', color: 'var(--c-green-600)', values: curve({ base: 21, peak: 13, seed: 4, noise: 0, digits: 0 }) }]
@@ -29,10 +29,10 @@ const podsTip = (i: number) => {
   const n = Math.round(pods[0].values[i]), down = 21 - n
   return <><span style={{ color: down ? 'var(--tag-red-text)' : 'var(--tag-green-text)' }}>{n}/21 pods running</span><span>CPU: {Math.round(46 + down * 16 / 3)}%</span><span style={{ color: down ? 'var(--tag-orange-text)' : undefined }}>Memory: {Math.round(63 + down * 10 / 3)}%</span></>
 }
-const apdex: Series[] = [{ name: 'Apdex', color: 'var(--c-cyan-700)', values: curve({ base: 0.93, peak: 0.28, seed: 5, noise: 0.03 }).map(v => Math.min(v, 1)) }]
+const apdex: Series[] = [{ name: 'Apdex', color: 'var(--series-3)', values: curve({ base: 0.93, peak: 0.28, seed: 5, noise: 0.03 }).map(v => Math.min(v, 1)) }]
 const apdexAvg = (apdex[0].values.reduce((a, b) => a + b, 0) / apdex[0].values.length).toFixed(2)
 const checks = [
-  ['Incidents', '5', '1 or more P1 P2'], ['SLO', '5 breached', '1 or more'], ['Apdex', apdexAvg, '< 0.7'], ['Avg. latency', '450µs', '> 400 µs'],
+  ['Incidents', '5', '1 or more P1 P2'], ['SLO', '5 breached', '1 or more'], ['Apdex', apdexAvg, '< 0.7'], ['Avg. latency', '450µs', '> 400µs'],
   ['Error rate', `${errorRate} %`, '> 5 %'], ['CPU', '92%', '> 90%'], ['Memory', '85 %', '> 90%'], ['Logs error rate', '4.8%', '> 5%'],
 ]
 

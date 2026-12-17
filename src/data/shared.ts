@@ -54,3 +54,6 @@ export function incidentFocus(at: number) {
   const from = (inc ? inc.from : Math.floor(m)) / RANGE_MINUTES, to = (inc ? inc.to : Math.floor(m) + 1) / RANGE_MINUTES
   return { from, to, label: `${inc ? `${inc.level} ` : ''}${clockAt(from)} – ${clockAt(to)}`, level: inc?.level }
 }
+
+/** The service's five transactions, made up, used by the Transactions section and the latency policy drawer. */
+export const TRANSACTIONS = ['GET /api/v2/orders', 'POST /api/v2/checkout', 'GET /api/v2/catalog', 'Billing/Process', 'MySQL Find'] as const

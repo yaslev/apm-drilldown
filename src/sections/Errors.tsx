@@ -12,7 +12,7 @@ import { errorRate, totalErrors } from '../data/service'
 import { countOf, errorGroups, perMinute, type ErrorGroup, type Operation } from '../data/errors'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
-const series: Series[] = errorGroups.map((g, i) => ({ name: g.name, color: i ? 'var(--c-orange-400)' : 'var(--c-red-500)', values: perMinute(g) }))
+const series: Series[] = errorGroups.map((g, i) => ({ name: g.name, color: i ? 'var(--error-2)' : 'var(--error-1)', values: perMinute(g) }))
 const max = (s: Series) => Math.max(...s.values)
 const yTop = Math.ceil(Math.max(...series[0].values.map((v, i) => v + series[1].values[i])) / 500) * 500
 const requests = Math.round(totalErrors / (+errorRate / 100))

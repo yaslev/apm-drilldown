@@ -23,17 +23,17 @@ const percentiles = { P99: 1.2, P95: 1, P75: .8, Avg: .6 }
 const totals = align([.1, 1.3, 3.4, 4.8, 1.2, 1.4, 4.8, 4.8, 4.8, .1, .8, .8, 0, .8, 0, .8, .8], 2.4, { bar: true, cap: 4.9 })
 export const calls: Series[] = [['MySQL Find', 800, .2], ['Billing/Process', 700, .2], ['Redis Get (3)', 600, .2], ['Redis Get (2)', 500, .2], ['Redis Get', 400, .2]]
   .map(([name, c, k]) => ({ name: name as string, label: (name as string).replace(/ \(\d\)/, ''), color: c === 600 ? 'var(--c-blue-400)' : `var(--c-cyan-${c})`, values: totals.map(t => +(t * (k as number)).toFixed(2)) }))
-const errors: Series[] = [{ name: 'hipstershop.ProductCatalogService/GetProduct', color: 'var(--status-critical)', values: align([2.4, 2.5, 2.35, 2.65, 2.65, 4.05, 3.1, 3, 3.2, 2.75, 2.7, 3, 3, 2.95], 1.6, { cap: 4.8 }) }]
+const errors: Series[] = [{ name: 'GET /api/v2/catalog', color: 'var(--status-critical)', values: align([2.4, 2.5, 2.35, 2.65, 2.65, 4.05, 3.1, 3, 3.2, 2.75, 2.7, 3, 3, 2.95], 1.6, { cap: 4.8 }) }]
 const y5 = ticks({ y1: 1, y2: 2, y3: 3, y4: 4, y5: 5 })
 
 type Row = { name: string; method?: 'Post'; ms: number }
 const rows: Row[] = [
-  { name: 'POST/com.coralogix.promqlparser.v1.MetricToLabelExtractionService/ExtractMetricToLabelDe…', method: 'Post', ms: 922 }, { name: 'POST/Sequelize SELECT', method: 'Post', ms: 423 }, { name: 'api/v1/load-services', ms: 154 },
-  { name: 'com.coralogix.promqlparser.v1.MetricToLabelExtractionService/ExtractMetricToLabelDependen…', ms: 877 }, { name: 'grpc.com.coralogix.catalog.v1.ServiceCatalogService/GetServicesColumnsStream', ms: 798 },
+  { name: 'POST https://payments.example.com/v1/charges', method: 'Post', ms: 922 }, { name: 'POST https://sqs.eu-west-1.amazonaws.com/orders-queue', method: 'Post', ms: 423 },
+  { name: 'redis.client GET cart:*', ms: 877 }, { name: 'GET https://inventory.internal/v1/stock', ms: 798 }, { name: 'mysql SELECT orders', ms: 154 },
 ]
 const columns: Column<Row>[] = [
   { key: 'name', header: 'Name', render: r => r.name }, { key: 'method', header: 'Method', width: 90, render: r => r.method ? <MethodTag method={r.method} /> : 'N/A' },
-  { key: 'p95', header: 'P95', align: 'right', width: 90, render: r => `${r.ms} ms` }, { key: 'total', header: 'Total external calls', align: 'right', width: 140, render: r => r.ms },
+  { key: 'p95', header: 'P95', align: 'right', width: 90, render: r => `${r.ms}ms` }, { key: 'total', header: 'Total external calls', align: 'right', width: 140, render: r => r.ms },
 ]
 export function ExternalCalls() {
   const [q, setQ] = useState(''), [unit, setUnit] = useState<'%' | '#'>('%'), [p, setP] = useState<keyof typeof percentiles>('P95')

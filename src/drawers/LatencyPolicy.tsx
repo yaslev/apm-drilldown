@@ -10,13 +10,13 @@ import { DEPLOY, TIME, shift, ticks, HEALTH_STRIP } from '../data/shared'
 
 const POLICY = 'Health Policy · Average Latency Above 450us'
 type Tx = { name: string; method?: 'Post'; p95: string; errors: number; rate: string; spent: string; color: string }
-// Names, values and colours from the Make file's latency drawer.
+// Values and colours from the Make file's latency drawer; names are this service's made-up transactions.
 const txs: Tx[] = [
-  { name: 'POST/kom.coralogix.prompt.parser.v1.MetricToLabelExtractionService', method: 'Post', p95: '450 µs', errors: 2, rate: '2%', spent: '922 ms', color: 'var(--c-red-400)' },
-  { name: 'POST/Sequelize SELECT', method: 'Post', p95: '423 µs', errors: 0, rate: '0%', spent: '423 ms', color: 'var(--c-cyan-500)' },
-  { name: 'api/v1/load-services', p95: '154 ms', errors: 0, rate: '0%', spent: '154 ms', color: 'var(--c-cyan-400)' },
-  { name: 'com.coralogix.prompt.parser.v1.MetricToLabelExtractionService', p95: '100 µs', errors: 0, rate: '0%', spent: '877 ms', color: 'var(--c-cyan-700)' },
-  { name: 'grpc.com.coralogix.catalog.v1.ServiceCatalogService/GetServicesColumnsStream', p95: '50 µs', errors: 12, rate: '12%', spent: '798 ms', color: 'var(--c-grey-500)' },
+  { name: 'POST /api/v2/checkout', method: 'Post', p95: '450µs', errors: 2, rate: '2%', spent: '922ms', color: 'var(--c-red-400)' },
+  { name: 'POST /api/v2/orders/{order_id}/pay', method: 'Post', p95: '423µs', errors: 0, rate: '0%', spent: '423ms', color: 'var(--c-cyan-500)' },
+  { name: 'GET /api/v2/orders', p95: '154ms', errors: 0, rate: '0%', spent: '154ms', color: 'var(--c-cyan-400)' },
+  { name: 'Billing/Process', p95: '100µs', errors: 0, rate: '0%', spent: '877ms', color: 'var(--c-cyan-700)' },
+  { name: 'GET /api/v2/catalog', p95: '50µs', errors: 12, rate: '12%', spent: '798ms', color: 'var(--c-grey-500)' },
 ]
 const flat = [150, 152, 154, 155, 153, 152, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142]
 const lines: Series[] = txs.map((t, i) => ({
@@ -65,9 +65,9 @@ function Policy({ onPick }: { onPick: (t: Tx) => void }) {
 
 type Seg = { name: string; root?: boolean; count: number; rate: string; ms: number }
 const segs: Seg[] = [
-  { name: '[Root] POST/com.coralogix.promqlparser.v1.MetricToLabelExtractionService', root: true, count: 922, rate: '2%', ms: 922 },
-  { name: 'com.coralogix.promqlparser.v1.MetricToLabelExtractionService/Extract', count: 423, rate: '0%', ms: 423 },
-  { name: 'grpc.com.coralogix.catalog.v1.ServiceCatalogService/GetServicesColumnsStream', count: 154, rate: '12%', ms: 154 },
+  { name: '[Root] POST /api/v2/checkout', root: true, count: 922, rate: '2%', ms: 922 },
+  { name: 'Billing/Process', count: 423, rate: '0%', ms: 423 },
+  { name: 'MySQL Find', count: 154, rate: '12%', ms: 154 },
 ]
 const segColumns: Column<Seg>[] = [
   { key: 'name', header: 'Name', width: 260, render: r => <span className="truncate" title={r.name}>{r.name}</span> },
@@ -77,13 +77,13 @@ const segColumns: Column<Seg>[] = [
   { key: 'rate', header: 'Errors rate', align: 'right', width: 90, render: r => r.rate },
   { key: 'p95', header: 'P95', align: 'right', width: 70, render: r => r.count },
   { key: 'avgt', header: 'Avg. time', align: 'right', width: 80, render: r => r.count },
-  { key: 'spent', header: 'Total time spent', align: 'right', width: 110, render: r => `${r.ms} ms` },
+  { key: 'spent', header: 'Total time spent', align: 'right', width: 110, render: r => `${r.ms}ms` },
 ]
 const latency: Series[] = [
   { name: 'Errors', label: '437 Errors', color: 'var(--status-critical)', values: [.9, .9, .9, .9, .9, .9, .9] },
   { name: 'Success', label: '437 Success', color: 'var(--c-blue-400)', values: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5] },
 ]
-const segLines: Series[] = ['red-600', 'red-400', 'red-300', 'red-500'].map((c, i) => ({ name: ['[Root] POST/…', 'com.coralogix…', 'grpc.com.coral…', '[[Series Name]]'][i], color: `var(--c-${c})`, values: shift([55, 55.5, 56, 56, 55.5, 55, 55, 55.5, 56, 55.5, 55, 55], -i * 1.2) }))
+const segLines: Series[] = ['red-600', 'red-400', 'red-300', 'red-500'].map((c, i) => ({ name: ['[Root] POST /api/v2/checkout', 'Billing/Process', 'MySQL Find', 'Redis Get'][i], color: `var(--c-${c})`, values: shift([55, 55.5, 56, 56, 55.5, 55, 55, 55.5, 56, 55.5, 55, 55], -i * 1.2) }))
 
 /** The Make file's "top 5 transaction segment" view. The values are the Make file's, including "Errors rate 18.3ms". */
 function Segment({ tx }: { tx: Tx }) {

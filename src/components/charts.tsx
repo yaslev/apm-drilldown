@@ -161,7 +161,7 @@ export function HorizontalBars({ rows }: { rows: { name: string; value: number; 
 }
 
 /** Small trend line for a table cell, as in the Coralogix resources table: a light area under a line, with the deploy marked. */
-export function Sparkline({ values, max, color = 'var(--c-blue-500)', deployAt, label, width = 100, height = 22 }: { values: number[]; max: number; color?: string; deployAt?: number; label: string; width?: number; height?: number }) {
+export function Sparkline({ values, max, color = 'var(--series-3)', deployAt, label, width = 100, height = 22 }: { values: number[]; max: number; color?: string; deployAt?: number; label: string; width?: number; height?: number }) {
   const step = width / (values.length - 1), y = (v: number) => height - 1 - (v / max) * (height - 3)
   const line = values.map((v, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)} ${y(v).toFixed(1)}`).join('')
   return (

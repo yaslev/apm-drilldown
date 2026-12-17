@@ -71,11 +71,11 @@ function HealthMap({ rows, onPick }: { rows: Service[]; onPick: (s: Service) => 
   )
 }
 
-const errorBars: Series[] = [{ name: 'Errors', color: 'var(--status-critical)', values: [2.1, 3.4, 2.6, 4.2, 1.8, 3.1, 3.6, 2.4, 2.9, 3.8, 2.2, 3.3, 4.5, 2.7, 3.2] }]
+const errorBars: Series[] = [{ name: 'Errors', color: 'var(--error-1)', values: [2.1, 3.4, 2.6, 4.2, 1.8, 3.1, 3.6, 2.4, 2.9, 3.8, 2.2, 3.3, 4.5, 2.7, 3.2] }]
 const latency: Series[] = [
-  { name: 'P99', color: 'var(--c-purple-400)', values: [410, 430, 455, 440, 420, 445, 470, 450, 430, 425, 440, 435] },
-  { name: 'P95', color: 'var(--c-cyan-500)', values: [300, 320, 310, 290, 305, 330, 320, 300, 295, 315, 325, 310] },
-  { name: 'P50', color: 'var(--c-green-500)', values: [180, 170, 195, 210, 190, 175, 185, 200, 205, 185, 170, 190] },
+  { name: 'P99', color: 'var(--series-4)', values: [410, 430, 455, 440, 420, 445, 470, 450, 430, 425, 440, 435] },
+  { name: 'P95', color: 'var(--series-3)', values: [300, 320, 310, 290, 305, 330, 320, 300, 295, 315, 325, 310] },
+  { name: 'P50', color: 'var(--series-1)', values: [180, 170, 195, 210, 190, 175, 185, 200, 205, 185, 170, 190] },
 ]
 
 type Facet = { key: 'health' | 'env' | 'runtime'; title: string; options: string[] }
