@@ -1,0 +1,22 @@
+/* Logs section, measured on the live Coralogix Explore > Logs screen:
+   12px text, 6px card radius, 4px segmented radius, 32px Aggregate / Group by buttons,
+   monospace query line, 33px table header with secondary-colour labels. */
+.logs-query { display: flex; flex-direction: column; gap: 8px; }
+.logs-dataset { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; height: 30px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); color: var(--text-secondary); }
+.logs-query-input { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
+.logs-query-input:focus-within { border-color: var(--border-interactive); }
+.logs-query-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text-primary); font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.logs-query-lang { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.logs-field-value { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.logs-field-value small { flex: none; color: var(--text-secondary); font-weight: 400; }
+.logs-tabs { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-bottom: 1px solid var(--border-subtle); }
+.logs-tab-list { display: flex; align-self: stretch; gap: 4px; }
+.logs-tab-list button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 2px solid transparent; color: var(--text-secondary); font-weight: 600; }
+.logs-tab-list button[aria-selected=true] { color: var(--text-primary); border-bottom-color: var(--border-interactive); }
+.logs-time { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.logs-time i { width: 3px; height: 16px; border-radius: 2px; }
+.logs-content { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.logs-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; padding: 16px; }
+.logs-overview > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); }
+.logs-overview strong { font-size: 20px; }
+.logs-overview span { color: var(--text-secondary); }

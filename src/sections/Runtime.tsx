@@ -1,27 +1,48 @@
-import { TimeChart, type Series } from '../components/charts'
+import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
 import { Title } from '../components/controls'
-import { Card, Grid, Panel } from '../components/layout'
-import { DEPLOY, shift, ticks } from '../data/shared'
+import { Card, Grid } from '../components/layout'
+import { DEPLOY, TIME, curve, ticks } from '../data/shared'
 
-const times = ['12:44:00', '12:48:00', '12:52:00', '12:56:00'].map((label, i) => ({ label, at: .12 + i * .25 }))
-const y = ticks({ '50': 50, '100': 100, '150': 150 })
-const faint = ['blue-400', 'cyan-400', 'blue-600', 'purple-400', 'magenta-300', 'magenta-200', 'magenta-500', 'magenta-700']
-const family = (top: number[], gap: number): Series[] => [
-  ...faint.map((c, i) => ({ name: `Instance ${i + 2}`, color: `var(--c-${c})`, values: shift(top, -(i + 1) * gap), faint: true })),
-  { name: 'Lowest', color: 'var(--c-magenta-700)', values: shift(top, -9 * gap) },
-  { name: 'Highest', color: 'var(--c-blue-500)', values: top },
+/* JVM runtime of the service's pods on the same 07:00–07:15 story as the rest of the page: after the
+   07:04:12 deploy, heap climbs to its limit, GC pauses get long and CPU spikes, then they recover by 07:08.
+   One line per pod (four of the running pods listed under Infrastructure), with a legend and real units, like the other chart cards. */
+const PODS = [
+  { name: 'blueptints-sink-api-jc2b3e4f5g-6ym8n', color: 'var(--c-blue-500)' },
+  { name: 'blueptints-sink-api-kd8e9f0g1h-2zp4m', color: 'var(--c-cyan-400)' },
+  { name: 'blueptints-sink-worker-if9a2c1b4d-3xkz7', color: 'var(--c-purple-400)' },
+  { name: 'blueptints-sink-worker-la7b8c9d0e-1wq5l', color: 'var(--c-magenta-500)' },
 ]
-const heap = family([110, 107, 104, 124, 101, 104, 114, 124, 128, 133], 5)
-const limits: Series[] = [152, 145, 139, 134].map((v, i) => ({ name: `Limit ${i + 1}`, color: i === 2 ? 'var(--c-orange-600)' : 'var(--c-red-300)', values: Array(10).fill(v), dashed: true, faint: i !== 2 }))
-const gc = family([150, 146, 142, 138, 121, 118, 138, 121, 125, 128], 5.5)
-const cpu = family([125, 122, 120, 137, 118, 120, 129, 137, 141, 145], 5.5)
+const perPod = (base: number, peak: number, spread: number, digits = 0): Series[] =>
+  PODS.map((p, i) => ({ ...p, values: curve({ base: base - i * spread, peak: peak - i * spread * 1.5, seed: i + 3, digits }) }))
+
+const CHARTS = [
+  {
+    name: 'Memory heap usage', info: 'Used JVM heap per pod. The dashed line is the 512 MB heap limit.',
+    series: [...perPod(260, 500, 18), { name: 'Heap limit', color: 'var(--status-critical)', values: Array(16).fill(512), dashed: true, faint: true }],
+    y: ticks({ '0': 0, '128 MB': 128, '256 MB': 256, '384 MB': 384, '512 MB': 512 }), max: 560, format: (v: number) => `${v} MB`,
+  },
+  {
+    name: 'Garbage collection duration', info: 'Time per pod spent in GC pauses, per minute.',
+    series: perPod(40, 310, 6), y: ticks({ '0': 0, '100 ms': 100, '200 ms': 200, '300 ms': 300 }), max: 340, format: (v: number) => `${v} ms`,
+  },
+  {
+    name: 'CPU utilization', info: 'CPU used per pod, as a share of its CPU limit.',
+    series: perPod(34, 92, 4), y: ticks({ '0%': 0, '25%': 25, '50%': 50, '75%': 75, '100%': 100 }), max: 100, format: (v: number) => `${v}%`,
+  },
+]
+
+function RuntimeChart({ c }: { c: typeof CHARTS[number] }) {
+  const legend = useLegend(c.series)
+  return (
+    <Card header={<span title={c.info}><Title info>{c.name}</Title></span>}>
+      <TimeChart label={c.name} series={legend.visible} xTicks={TIME} yTicks={c.y} yMax={c.max} deployAt={DEPLOY} format={c.format} height={200} />
+      <Legend items={c.series.filter(s => !s.faint)} {...legend} onAll={undefined} />
+    </Card>
+  )
+}
 
 export const RuntimeSection = () => (
-  <Panel>
-    <Grid min={250}>
-      {([['Memory heap usage', [...limits, ...heap]], ['Garbage collection duration', gc], ['CPU Utilization', cpu]] as const).map(([name, series]) => (
-        <Card key={name} header={<Title info>{name}</Title>}><TimeChart label={name} series={[...series]} xTicks={times} yTicks={y} yMin={50} yMax={155} deployAt={DEPLOY} height={260} /></Card>
-      ))}
-    </Grid>
-  </Panel>
+  <Grid min={320}>
+    {CHARTS.map(c => <RuntimeChart key={c.name} c={c} />)}
+  </Grid>
 )
