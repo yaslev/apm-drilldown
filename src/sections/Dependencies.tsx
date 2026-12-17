@@ -73,7 +73,7 @@ const opens = new Set(['cartService', 'cassandra'])
 const BASE = 569, MAX = Math.max(...volumes)
 type Scope = 'All' | 'Upstream' | 'Downstream'
 
-/* Left column copies the Coralogix "Analyze" dependency list: title with All / Upstream / Downstream,
+/* Left column copies the Coralogix "Analyze" dependency list (search with the All / Upstream / Downstream switch beside it):
    a full-width search, then Name and Request Volume rows with a menu, a 36px icon tile and a volume bar.
    The current service's row is tinted. */
 export function Dependencies() {
@@ -85,11 +85,7 @@ export function Dependencies() {
     <Card flush>
       <div className="split has-dep-map">
         <div className="dep-list">
-          <div className="dep-list-head">
-            <h3>Dependency Map</h3>
-            <SegmentedControl label="Dependencies shown" value={scope} segments={[{ value: 'All' }, { value: 'Upstream' }, { value: 'Downstream' }]} onChange={setScope} />
-          </div>
-          <div className="dep-list-search"><SearchInput value={q} onChange={setQ} placeholder="Search" width="100%" /></div>
+          <div className="dep-list-search"><SearchInput value={q} onChange={setQ} placeholder="Search" width="100%" /><SegmentedControl label="Dependencies shown" value={scope} segments={[{ value: 'All' }, { value: 'Upstream' }, { value: 'Downstream' }]} onChange={setScope} /></div>
           <div className="dep-list-table" role="table" aria-label="Dependencies">
             <div className="dep-list-row is-header" role="row"><span role="columnheader">Name</span><span role="columnheader">Request Volume</span></div>
             <div className="dep-list-body">

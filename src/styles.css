@@ -455,10 +455,8 @@ table.is-fit td .truncate { display: block; }
 
 /* Dependencies left list: Coralogix Analyze list (title 16/600, 32px search, 48px rows, 36px icon tile) */
 .dep-list { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border-subtle); }
-.dep-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 0; }
-.dep-list-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
-.dep-list-search { padding: 16px 16px 12px; }
-.dep-list-search .search { width: 100% !important; height: 32px; }
+.dep-list-search { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; }
+.dep-list-search .search { flex: 1; min-width: 0; height: 32px; }
 .dep-list-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 4px; border-bottom: 1px solid var(--border-subtle); }
 .dep-list-row.is-header { min-height: 32px; padding-left: 16px; color: var(--text-secondary); }
 .dep-list-row.is-header span + span { text-align: right; border-left: 1px solid var(--border-subtle); }
