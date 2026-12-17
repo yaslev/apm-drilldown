@@ -1,0 +1,31 @@
+{
+  "name": "apm-drilldown",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5199 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "storybook": "storybook dev -p 6112",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "simple-icons": "^16.41.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^10.5.6",
+    "@storybook/addon-docs": "^10.5.6",
+    "@storybook/react-vite": "^10.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "storybook": "^10.5.6",
+    "storybook-addon-pseudo-states": "^10.5.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

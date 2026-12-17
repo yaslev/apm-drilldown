@@ -1,0 +1,127 @@
+/* Light theme. Names and values follow the Coralogix `--c-*` tokens. Use these, never a raw hex, in components. */
+:root {
+  --font: 'Nunito Sans Variable', Helvetica, Roboto, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --surface-page: #f3f7fa;
+  --surface-card: #ffffff;
+  --surface-headline: #ffffff;  /* card header bar, live light value (--c-background-card-headline) */
+  --surface-hover: #0000000d;
+  --surface-label: #e7eeff;
+  --surface-success: #bdffe5;
+  --surface-inverse: #171d21;
+  --backdrop: #171d2166;
+
+  --text-primary: #171d21;
+  --text-secondary: #666d72;
+  --text-placeholder: #80878d;
+  --text-disabled: #b4bcc2;
+  --text-on-color: #ffffff;
+  --text-on-inverse: #b4bcc2;
+  --text-link: #07804e;
+
+  --border-subtle: #eaeef1;
+  --border-strong: #d9e1e7;
+  --border-interactive: #089f61;
+
+  --icon: #666d72;
+  --button: #07804e;
+  --button-hover: #089f61;
+
+  --chip: #b4bcc233;
+  --query-chip: #c7cfd533;      /* live group-by / filter chip, light */
+  --chip-hover: #0000001a;
+
+  --tag-red-bg: #ff7a7a33;      --tag-red-text: #902b30;
+  --tag-orange-bg: #f6883b33;   --tag-orange-text: #833e01;
+  --tag-yellow-bg: #d0a20133;   --tag-yellow-text: #695002;
+  --tag-green-bg: #1bc87c33;    --tag-green-text: #00653b;
+  --tag-purple-bg: #a998fe33;   --tag-purple-text: #544591;
+  --tag-blue-bg: #85a5fe33;     --tag-blue-text: #025e6f;
+  --tag-grey-bg: #b4bcc233;     --tag-grey-text: #22282d;
+
+  --status-critical: #d95256;
+  --status-breached: #902b30;
+  --status-severe: #cd6505;
+  --status-warning: #d0a201;
+  --status-ok: #1bc87c;
+  --status-none: #b4bcc2;
+
+  --syntax-key: #567bf6;        /* live filter chip key (--c-syntax-keyword) */
+  --syntax-value: #6c5ab5;      /* live filter chip value (--c-syntax-number) */
+  --syntax-function: #025e6f;
+  --syntax-field: #00653b;
+  --syntax-label: #544591;
+
+  --marker: #6c5ab5;
+
+  --c-cyan-400: #4dcde9; --c-cyan-500: #10bddb; --c-cyan-700: #00798d; --c-cyan-800: #025e6f;
+  --c-red-300: #ff9a97;  --c-red-400: #ff7a7a;  --c-red-500: #d95256;  --c-red-600: #b53c41; --c-red-800: #902b30;
+  --c-pink-400: #ef4d7b; --c-pink-600: #be1c4a;
+  --c-orange-300: #ffa064; --c-orange-400: #f6883b; --c-orange-600: #cd6505;
+  --c-yellow-400: #dfb546; --c-yellow-500: #d0a201;
+  --c-green-400: #54d792; --c-green-500: #1bc87c; --c-green-600: #089f61;
+  --c-blue-400: #85a5fe; --c-blue-500: #567bf6; --c-blue-600: #4261ce;
+  --c-purple-400: #a998fe; --c-purple-600: #6c5ab5;
+  --c-magenta-200: #fecef8; --c-magenta-300: #fab1f3; --c-magenta-500: #e37edc; --c-magenta-700: #9c4396;
+  --c-grey-500: #647590;
+
+  --shadow-menu: 0 8px 24px #171d2126;
+  --shadow-tip: 0 4px 12px #171d211f;
+
+  /* Live platform: buttons, inputs, chips, sections 6px; badges, cards, tiles 4px; menus, dialogs, inner panels 8px. */
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px;
+  /* Live tw-shadow-drawer-right on cxui-slide-in-dialog. */
+  --shadow-drawer: -4px 0 12px rgba(0, 0, 0, .12);
+  color-scheme: light;
+}
+
+/* Dark theme. Values read from the live platform's `--c-*` tokens (Dec 2026). Same names as the light theme. */
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --surface-page: #171d21;      /* background-surface-primary */
+  --surface-card: #21272c;      /* background-card */
+  --surface-headline: #1b2125;  /* background-card-headline */
+  --surface-hover: #ffffff1a;   /* background-hover */
+  --surface-label: #22282d;     /* background-label */
+  --surface-success: #1bc87c33; /* background-success */
+  --surface-inverse: #4e555a;   /* background-tooltip */
+  --backdrop: #09090bbf;        /* background-overlay */
+
+  --text-primary: #ffffff;
+  --text-secondary: #b4bcc2;
+  --text-placeholder: #a3aab0;
+  --text-disabled: #80878d;     /* icon-disabled: live text-disabled equals text-secondary */
+  --text-on-color: #ffffff;
+  --text-on-inverse: #b4bcc2;   /* text-tooltip-secondary */
+  --text-link: #54d792;         /* icon-interactive */
+
+  --border-subtle: #282e33;
+  --border-strong: #666d72;
+  --border-interactive: #54d792;
+
+  --icon: #b4bcc2;              /* icon-primary */
+  --button: #00bc71;            /* button-primary */
+  --button-hover: #54d792;      /* button-primary-hover */
+
+  --chip: #b4bcc233;            /* chip-label */
+  --query-chip: #b4bcc233;
+  --chip-hover: #ffffff1a;      /* chip-label-hover */
+
+  --tag-red-bg: #ff7a7a33;      --tag-red-text: #ff9a97;
+  --tag-orange-bg: #f6883b33;   --tag-orange-text: #ffa064;
+  --tag-yellow-bg: #d0a20133;   --tag-yellow-text: #dfb546;
+  --tag-green-bg: #1bc87c33;    --tag-green-text: #54d792;
+  --tag-purple-bg: #a998fe33;   --tag-purple-text: #b9aefe;
+  --tag-blue-bg: #85a5fe33;     --tag-blue-text: #9eb8ff;
+  --tag-grey-bg: #b4bcc233;     --tag-grey-text: #b4bcc2;
+
+  --syntax-key: #9eb8ff;        /* tag-blue-text */
+  --syntax-value: #f194e9;      /* tag-magenta-text */
+  --syntax-function: #4dcde9;   /* tag-cyan-text */
+  --syntax-field: #54d792;      /* tag-green-text */
+  --syntax-label: #b9aefe;      /* tag-purple-text */
+
+  --shadow-menu: 0 8px 24px #00000066;
+  --shadow-tip: 0 4px 12px #00000059;
+}

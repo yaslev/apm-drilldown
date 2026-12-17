@@ -1,0 +1,125 @@
+import { useMemo, useState } from 'react'
+import { Download, Settings2 } from 'lucide-react'
+import { Legend, TimeChart, useLegend, type Series } from '../components/charts'
+import { Button, SearchInput, Title } from '../components/controls'
+import { DataTable, type Column } from '../components/data'
+import { Card, Grid, Toolbar } from '../components/layout'
+import { ServiceIcon, type Runtime } from '../components/ServiceIcon'
+import { Count, HealthTag } from '../components/tags'
+import { DEPLOY, TIME, ticks } from '../data/shared'
+import type { Health } from '../data/types'
+
+/**
+ * Services list, the page before the drilldown. Layout from the new Coralogix APM services page,
+ * read from behind its blur: filters on the left, three summary charts, then the services table.
+ * The chart and column titles there are placeholders, so these titles are guesses.
+ */
+export type Service = { name: string; runtime: Runtime; env: 'production' | 'staging'; health: Health; rps: number; latency: number; errors: number; trend: number[] }
+
+// Demo services shown behind the blur on the live page, plus this prototype's own service first.
+const names: [string, Runtime][] = [
+  ['Blueptints-sink', 'java'], ['payment-svc', 'java'], ['postgres-main', 'postgres'], ['search-svc', 'python'], ['checkout', 'java'], ['inventory-sync', 'python'],
+  ['recommendation', 'python'], ['notifications', 'python'], ['auth-gateway', 'java'], ['cart-svc', 'java'], ['shipping-svc', 'python'], ['currency-svc', 'java'],
+  ['ad-svc', 'java'], ['email-svc', 'python'], ['frontend', 'java'], ['redis-cache', 'postgres'], ['kafka-consumer', 'java'], ['user-profile', 'python'],
+  ['order-history', 'python'], ['fraud-detection', 'java'], ['image-resizer', 'python'],
+]
+const healthOf = (i: number): Health => i === 0 ? 'Critical' : [3, 5, 7, 11, 15].includes(i) ? 'Critical' : [9, 13, 18].includes(i) ? 'Warning' : i === 20 ? 'Unavailable' : 'Healthy'
+export const services: Service[] = names.map(([name, runtime], i) => ({
+  name, runtime, env: i % 4 === 3 ? 'staging' : 'production', health: healthOf(i),
+  rps: +(12.4 + 7.3 * (i ? i - 1 : 4)).toFixed(1), latency: 48 + 23 * (i ? i - 1 : 18), errors: i ? +(((i - 1) * 3.7) % 9).toFixed(1) : 92,
+  trend: Array.from({ length: 12 }, (_, k) => 5 + Math.sin((k + i) * 1.1) * 2 + Math.cos((k * i) / 3)),
+}))
+
+const healthRank: Health[] = ['Critical', 'Warning', 'Healthy', 'Unavailable']
+const healthColor: Record<Health, string> = { Critical: 'var(--status-critical)', Warning: 'var(--status-warning)', Healthy: 'var(--status-ok)', Unavailable: 'var(--c-grey-500)' }
+
+function Sparkline({ values, color, label }: { values: number[]; color: string; label: string }) {
+  const min = Math.min(...values), max = Math.max(...values)
+  const d = values.map((v, i) => `${(i / (values.length - 1)) * 76 + 2},${18 - ((v - min) / (max - min || 1)) * 14}`).join(' ')
+  return <svg className="sparkline" width="80" height="20" viewBox="0 0 80 20" role="img" aria-label={label}><polyline points={d} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" /></svg>
+}
+
+/** One hexagon per service, coloured by health. Guessed title: "Services health". */
+function HealthMap({ rows, onPick }: { rows: Service[]; onPick: (s: Service) => void }) {
+  const r = 9, w = r * Math.sqrt(3), perRow = 8
+  const pts = (cx: number, cy: number) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 3 * k + Math.PI / 6; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}` }).join(' ')
+  const sorted = [...rows].sort((a, b) => ['Critical', 'Warning', 'Healthy', 'Unavailable'].indexOf(a.health) - ['Critical', 'Warning', 'Healthy', 'Unavailable'].indexOf(b.health))
+  const lines = Math.ceil(sorted.length / perRow)
+  return (
+    <svg className="hex-map" width="100%" viewBox={`0 0 ${perRow * w + w / 2 + 2} ${lines * r * 1.5 + r + 2}`} role="group" aria-label="Services health map">
+      {sorted.map((s, i) => {
+        const row = Math.floor(i / perRow), col = i % perRow
+        const cx = col * w + w / 2 + (row % 2 ? w / 2 : 0) + 1, cy = row * r * 1.5 + r + 1
+        return <polygon key={s.name} points={pts(cx, cy)} fill={healthColor[s.health]} tabIndex={0} role="button" aria-label={`${s.name}: ${s.health}`} onClick={() => onPick(s)} onKeyDown={e => e.key === 'Enter' && onPick(s)}><title>{`${s.name} · ${s.health}`}</title></polygon>
+      })}
+    </svg>
+  )
+}
+
+const errorBars: Series[] = [{ name: 'Errors', color: 'var(--status-critical)', values: [2.1, 3.4, 2.6, 4.2, 1.8, 3.1, 3.6, 2.4, 2.9, 3.8, 2.2, 3.3, 4.5, 2.7, 3.2] }]
+const latency: Series[] = [
+  { name: 'P99', color: 'var(--c-purple-400)', values: [410, 430, 455, 440, 420, 445, 470, 450, 430, 425, 440, 435] },
+  { name: 'P95', color: 'var(--c-cyan-500)', values: [300, 320, 310, 290, 305, 330, 320, 300, 295, 315, 325, 310] },
+  { name: 'P50', color: 'var(--c-green-500)', values: [180, 170, 195, 210, 190, 175, 185, 200, 205, 185, 170, 190] },
+]
+
+type Facet = { key: 'health' | 'env' | 'runtime'; title: string; options: string[] }
+const facets: Facet[] = [
+  { key: 'health', title: 'Health', options: ['Critical', 'Warning', 'Healthy', 'Unavailable'] },
+  { key: 'env', title: 'Environment', options: ['production', 'staging'] },
+  { key: 'runtime', title: 'Runtime', options: ['java', 'python', 'postgres'] },
+]
+
+export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
+  const [q, setQ] = useState('')
+  const [off, setOff] = useState(new Set<string>())
+  const l = useLegend(latency)
+  const toggle = (id: string) => setOff(s => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n })
+  // Worst first, same order as the health map: Critical, Warning, Healthy, Unavailable.
+  const rows = useMemo(() => services.filter(s => !off.has(`health:${s.health}`) && !off.has(`env:${s.env}`) && !off.has(`runtime:${s.runtime}`) && s.name.toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => healthRank.indexOf(a.health) - healthRank.indexOf(b.health)), [off, q])
+  const columns: Column<Service>[] = [
+    { key: 'name', header: 'Service', width: 220, render: s => <span className="title is-regular"><i className="health-dot" style={{ background: healthColor[s.health] }} aria-hidden /><ServiceIcon runtime={s.runtime} /><strong className="truncate">{s.name}</strong></span> },
+    { key: 'env', header: 'Environment', width: 120, render: s => s.env },
+    { key: 'health', header: 'Health', width: 110, render: s => <HealthTag value={s.health} /> },
+    { key: 'rps', header: 'Throughput', width: 170, render: s => <span className="spark-cell"><Sparkline values={s.trend} color={healthColor[s.health === 'Unavailable' ? 'Unavailable' : s.health === 'Critical' ? 'Critical' : 'Healthy']} label={`${s.name} throughput trend`} />{s.rps}/s</span> },
+    { key: 'lat', header: 'Avg. latency', width: 170, render: s => <span className="spark-cell"><Sparkline values={[...s.trend].reverse()} color={healthColor[s.health === 'Critical' ? 'Critical' : s.health === 'Unavailable' ? 'Unavailable' : 'Healthy']} label={`${s.name} latency trend`} />{s.latency}ms</span> },
+    { key: 'err', header: 'Error rate', align: 'right', width: 100, render: s => `${s.errors}%` },
+  ]
+  return (
+    <div className="services">
+      <aside className="facets" aria-label="Filters">
+        <SearchInput value={q} onChange={setQ} placeholder="Search services" width="100%" />
+        {facets.map(f => (
+          <fieldset key={f.key}>
+            <legend>{f.title}</legend>
+            {f.options.map(o => {
+              const id = `${f.key}:${o}`, n = services.filter(s => s[f.key] === o).length
+              return <label key={o}><input type="checkbox" checked={!off.has(id)} onChange={() => toggle(id)} /><span className="truncate">{o}</span><span className="facet-count">{n}</span></label>
+            })}
+          </fieldset>
+        ))}
+      </aside>
+      <main>
+        <div className="summary-charts"><Grid min={280}>
+          <Card header={<Title info>Services health</Title>}>
+            <div className="hex-box"><HealthMap rows={rows} onPick={onOpen} /></div>
+            <Legend items={(['Critical', 'Warning', 'Healthy', 'Unavailable'] as Health[]).map(h => ({ name: h, color: healthColor[h], label: `${h} ${rows.filter(s => s.health === h).length}` }))} />
+          </Card>
+          <Card header={<Title info>Errors</Title>}>
+            <TimeChart label="Errors across services" type="bar" series={errorBars} xTicks={TIME} yTicks={ticks({ '0': 0, '2.5K': 2.5, '5K': 5 })} yMax={5} deployAt={DEPLOY} format={v => `${v}K`} height={150} sync="services" />
+            <Legend items={errorBars} />
+          </Card>
+          <Card header={<Title info>Latency</Title>}>
+            <TimeChart label="Latency across services" series={l.visible} xTicks={TIME} yTicks={ticks({ '0': 0, '250ms': 250, '500ms': 500 })} yMax={500} deployAt={DEPLOY} format={v => `${v}ms`} height={150} sync="services" />
+            <Legend items={latency} {...l} onAll={undefined} />
+          </Card>
+        </Grid></div>
+        <Card flush>
+          <Toolbar end={<><Button icon={Download}>Export</Button><Button icon={Settings2}>Manage columns</Button></>}><Title>Services</Title><Count>{rows.length}</Count></Toolbar>
+          <DataTable label="Services" columns={columns} rows={rows} rowKey={s => s.name} minWidth={900}
+            onRowClick={onOpen} rowLabel={s => `Open ${s.name}`} empty="No services match these filters" />
+        </Card>
+      </main>
+    </div>
+  )
+}
