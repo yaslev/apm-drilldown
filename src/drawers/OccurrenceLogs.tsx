@@ -102,7 +102,7 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
   const lines = [...background(), ...trace(o)].filter(l => l.ms >= r.from && l.ms < r.to).sort((a, b) => a.ms - b.ms)
   const shown = lines.filter(l => (!onlyTrace || l.traceId === o.traceId) && `${l.logger} ${l.message}`.toLowerCase().includes(q.trim().toLowerCase()))
   // The evidence for the likely cause, in time order: the lines that show the change, its effect, this request failing, and the fix.
-  const steps = lines.filter(l => l.step || l.root).map(l => ({ line: l, text: l.root ? 'This request is refused' : l.step! }))
+  const steps = lines.filter(l => l.step || l.root).map(l => ({ line: l, text: l.root ? (o.message.startsWith('timeout') ? 'This request times out waiting for a connection' : 'This request is refused') : l.step! }))
   const show = (l: Line) => {
     setOnlyTrace(false); setQ(''); setPicked(l.ms)
     requestAnimationFrame(() => table.current?.querySelectorAll('tbody tr')[lines.indexOf(l)]?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
@@ -123,7 +123,7 @@ function OccurrenceLogs({ occurrence: o, focus }: { occurrence: SpanRow; focus?:
           <CircleAlert size={16} aria-hidden />
           <div>
             <strong>Likely cause: release {DEPLOY_VERSION} overloaded the cache</strong>
-            <span className="log-callout-meta">After the 07:04 release, orders-api stopped reusing its connections to the cache (Redis) and opened a new one for every request. At 07:05 the cache reached its limit of 10,000 connections and turned new ones away, so requests like this one failed. The rollback at 07:07 fixed it. Click a step to see its log line.</span>
+            <span className="log-callout-meta">After the 07:04 release, orders-api stopped reusing its connections to the cache (Redis) and opened a new one for every request. At 07:05 the cache reached its limit of 10,000 connections and turned new ones away, and requests failed. {o.message.startsWith('timeout') ? 'This request failed just before that: the cache was already so busy it waited 2 seconds for a connection and gave up.' : 'This request is one of them.'} The rollback at 07:07 fixed it. Click a step to see its log line.</span>
             <ol className="log-steps">
               {steps.map(({ line: l, text }) => (
                 <li key={l.ms}><button type="button" className={l.ms === picked ? 'is-picked' : undefined} onClick={() => show(l)}>
