@@ -483,3 +483,6 @@ table.is-fit td .truncate { display: block; }
 .health-filter button.tag { height: 20px; padding: 0 6px; border: 0; border-radius: var(--r-sm); cursor: pointer; } /* 4px inside the 6px group, so the corners follow */
 .health-filter button.tag[aria-pressed=false] { background: transparent; color: var(--text-disabled, var(--text-secondary)); text-decoration: line-through; }
 .table-search { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); }
+
+/* Services page: 8px cards, as measured on the live Coralogix chart cards. The table card clips, so its toolbar gets 8px top corners. */
+.services .card { border-radius: var(--r-lg); }
