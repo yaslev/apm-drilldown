@@ -210,7 +210,7 @@ button.timeline-dot { transition: box-shadow .15s; }
 .timeline-tip-row b { padding: 2px 6px; border-radius: var(--r-sm); background: var(--chip); font-weight: 600; }
 .timeline-tip-rule { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-sm); font-weight: 600; }
 .timeline-tip-rule.is-critical { background: var(--tag-red-bg); color: var(--c-red-300); }
-.timeline-tip-rule.is-warning { background: var(--tag-yellow-bg); color: var(--c-yellow-400); }
+.timeline-tip-rule.is-warning { background: var(--tag-orange-bg); color: var(--tag-orange-text); }
 .timeline-deploy { position: absolute; top: 0; right: 0; pointer-events: none; }
 .timeline-row.is-deploys { height: 32px; }
 .timeline-deploy-mark { position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); border-radius: 1px; background: var(--marker); cursor: default; transition: box-shadow .15s; }

@@ -102,8 +102,8 @@ export function ServicesPage({ onOpen }: { onOpen: (s: Service) => void }) {
     { key: 'name', header: 'Service', width: 220, render: s => <span className="title is-regular"><i className="health-dot" style={{ background: healthColor[s.health] }} aria-hidden /><ServiceIcon runtime={s.runtime} /><strong className="truncate">{s.name}</strong></span> },
     { key: 'env', header: 'Environment', width: 120, render: s => s.env },
     { key: 'health', header: 'Health', width: 110, render: s => <HealthTag value={s.health} /> },
-    { key: 'rps', header: 'Throughput', width: 170, render: s => <span className="spark-cell"><Sparkline values={s.trend} color={healthColor[s.health === 'Unavailable' ? 'Unavailable' : s.health === 'Critical' ? 'Critical' : 'Healthy']} label={`${s.name} throughput trend`} />{s.rps}/s</span> },
-    { key: 'lat', header: 'Avg. latency', width: 170, render: s => <span className="spark-cell"><Sparkline values={[...s.trend].reverse()} color={healthColor[s.health === 'Critical' ? 'Critical' : s.health === 'Unavailable' ? 'Unavailable' : 'Healthy']} label={`${s.name} latency trend`} />{s.latency}ms</span> },
+    { key: 'rps', header: 'Throughput', width: 170, render: s => <span className="spark-cell"><Sparkline values={s.trend} color={healthColor[s.health]} label={`${s.name} throughput trend`} />{s.rps}/s</span> },
+    { key: 'lat', header: 'Avg. latency', width: 170, render: s => <span className="spark-cell"><Sparkline values={[...s.trend].reverse()} color={healthColor[s.health]} label={`${s.name} latency trend`} />{s.latency}ms</span> },
     { key: 'err', header: 'Error rate', align: 'right', width: 100, render: s => `${s.errors}%` },
   ]
   return (

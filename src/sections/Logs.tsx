@@ -15,7 +15,7 @@ import './logs.css'
 
 type Severity = 'Info' | 'Warning' | 'Error' | 'Critical'
 const sevColor: Record<Severity, string> = { Info: 'var(--c-cyan-500)', Warning: 'var(--status-warning)', Error: 'var(--status-critical)', Critical: 'var(--status-breached)' }
-const sevTone: Record<Severity, Tone> = { Info: 'blue', Warning: 'yellow', Error: 'red', Critical: 'red' }
+const sevTone: Record<Severity, Tone> = { Info: 'blue', Warning: 'orange', Error: 'red', Critical: 'red' }
 
 // Logs per minute, in thousands. One bar per minute, 07:00 to 07:15.
 const perMinute: Record<Severity, number[]> = {

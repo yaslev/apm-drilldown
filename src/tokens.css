@@ -43,7 +43,7 @@
   --status-critical: #d95256;
   --status-breached: #902b30;
   --status-severe: #cd6505;
-  --status-warning: #d0a201;
+  --status-warning: var(--c-orange-400); /* same orange as the Warning tag */
   --status-ok: #1bc87c;
   --status-none: #b4bcc2;
 
